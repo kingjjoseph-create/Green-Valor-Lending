@@ -6,7 +6,7 @@ const allCopy = JSON.stringify(homeContent).toLowerCase();
 
 describe("homepage content: approved copy", () => {
   it("uses the approved hero copy verbatim", () => {
-    expect(homeContent.hero.eyebrow).toBe("Veteran-Owned & Operated | Florida Mortgage Brokerage");
+    expect(homeContent.hero.eyebrow).toBe("Veteran-Owned & Operated | Mortgage Brokerage");
     expect(homeContent.hero.title).toBe("Built on Service. Driven by Valor.");
     expect(homeContent.hero.description).toBe(
       "Personalized residential and Non-QM mortgage solutions, guided by integrity, education, and a commitment to those we serve.",

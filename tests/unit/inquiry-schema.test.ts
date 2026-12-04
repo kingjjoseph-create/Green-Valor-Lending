@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  FLORIDA_ONLY_MESSAGE,
+  UNSERVED_STATE_MESSAGE,
   GOALS,
   looksSensitive,
   parseAmount,
@@ -68,9 +68,11 @@ describe("Get Started inquiry validation", () => {
     }
   });
 
-  it("accepts Florida only", () => {
-    expect(errorsFor({ ...valid, propertyState: "GA" }).propertyState).toBe(FLORIDA_ONLY_MESSAGE);
-    expect(errorsFor({ ...valid, propertyState: "TX" }).propertyState).toMatch(/Florida only/);
+  it("accepts only states on the verified licensed-state list (Florida today)", () => {
+    expect(errorsFor({ ...valid, propertyState: "GA" }).propertyState).toBe(UNSERVED_STATE_MESSAGE);
+    expect(UNSERVED_STATE_MESSAGE).toMatch(/subject to licensing and availability/);
+    expect(UNSERVED_STATE_MESSAGE).toMatch(/We currently serve properties in Florida\./);
+    expect(errorsFor({ ...valid, propertyState: "TX" }).propertyState).toBe(UNSERVED_STATE_MESSAGE);
     expect(errorsFor({ ...valid, propertyState: "ZZ" }).propertyState).toMatch(/from the list/);
     expect(validateInquiry({ ...valid, propertyState: "fl" }).ok).toBe(true);
   });

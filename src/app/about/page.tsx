@@ -35,7 +35,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "About Us",
   description:
-    "Green Valor Lending is a veteran-owned and operated Florida mortgage brokerage focused on residential and Non-QM financing, borrower education, and loan officer support.",
+    "Green Valor Lending is a veteran-owned and operated mortgage brokerage focused on residential and Non-QM financing, borrower education, and loan officer support.",
   path: "/about",
 });
 

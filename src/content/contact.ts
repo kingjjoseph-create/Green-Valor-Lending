@@ -6,6 +6,8 @@
  * phone, hours, or response-time promises. The form is not a loan
  * application; career inquiries go to /careers.
  */
+import { getServiceAreaText } from "@/lib/company";
+
 export const contactContent = {
   hero: {
     eyebrow: "Contact Green Valor",
@@ -17,8 +19,8 @@ export const contactContent = {
   info: {
     eyebrow: "Contact information",
     title: "How to Reach Us.",
-    serviceArea: "Florida",
-    serviceAreaNote: "We arrange mortgage loans only for properties located in Florida.",
+    serviceArea: getServiceAreaText(),
+    serviceAreaNote: `Mortgage services are currently available only for properties located in ${getServiceAreaText()}, subject to licensing and program availability.`,
     /** Shown when no phone or email has been published yet. */
     pending: "Direct phone and email details will be listed here soon. In the meantime, please use the form.",
   },
@@ -38,7 +40,7 @@ export const contactContent = {
 
   borrowerCta: {
     title: "Ready to Explore Mortgage Options?",
-    description: "Take the first step toward residential or Non-QM financing for your Florida home.",
+    description: "Explore residential and Non-QM mortgage solutions tailored to your financial goals.",
     cta: { label: "Get Started", href: "/get-started" },
   },
 

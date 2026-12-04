@@ -15,7 +15,7 @@
  *   disclosures?: Approval,
  *   advertisingReview?: Approval,
  * }} Approvals
- * @typedef {{ nmlsId?: string | null, stateLicenseNumber?: string | null, phone?: string | null, email?: string | null }} LaunchFacts
+ * @typedef {{ nmlsId?: string | null, stateLicenseNumbers?: (string | null)[], phone?: string | null, email?: string | null }} LaunchFacts
  * @typedef {{ id: string, requirement: string, detail: string }} ReleaseBlocker
  */
 
@@ -39,10 +39,17 @@ export function isApproved(a) {
   return a?.approved === true && filled(a.reviewer) && isIsoDate(a.date);
 }
 
+/** Every licensed state has its license number recorded. @param {LaunchFacts} facts */
+export function allStateLicensesOnFile(facts) {
+  const numbers = facts.stateLicenseNumbers ?? [];
+  return numbers.length > 0 && numbers.every(filled);
+}
+
 /**
  * Licensing is verified only when someone has confirmed an ACTIVE license and
- * recorded when, and both the company NMLS ID and the Florida license number
- * are on file. A pending NMLS ID never counts.
+ * recorded when, and the company NMLS ID and a license number for every
+ * licensed state are on file. An NMLS ID alone never counts: it is not a
+ * state license.
  * @param {LicenseVerification | undefined} lv
  * @param {LaunchFacts} facts
  */
@@ -52,7 +59,7 @@ export function isLicenseVerified(lv, facts) {
     isIsoDate(lv.verifiedOn) &&
     filled(lv.reviewer) &&
     isNmlsId(facts.nmlsId) &&
-    filled(facts.stateLicenseNumber)
+    allStateLicensesOnFile(facts)
   );
 }
 
@@ -71,14 +78,14 @@ export function getReleaseBlockers(approvals, facts) {
     add(
       "license-unverified",
       "Mortgage licensing status is verified",
-      "Record an active license, the verification date and the reviewer in compliance-approvals.json, and set the company NMLS ID and Florida license number.",
+      "Confirm each state license is active on NMLS Consumer Access and the state regulator's license search, then record the status, verification date and reviewer in compliance-approvals.json. An NMLS ID alone is not a state license.",
     );
   }
-  if (!isNmlsId(facts.nmlsId) || !filled(facts.stateLicenseNumber)) {
+  if (!isNmlsId(facts.nmlsId) || !allStateLicensesOnFile(facts)) {
     add(
       "identification-missing",
       "Required company identification can be displayed accurately",
-      "Set NEXT_PUBLIC_COMPANY_NMLS_ID (numeric) and NEXT_PUBLIC_FL_LICENSE_NUMBER once issued.",
+      "Set nmlsId (numeric) and each licensed state's licenseNumber in src/config/licensing.json, using only issued, verified values.",
     );
   }
   if (!filled(facts.phone) && !filled(facts.email)) {

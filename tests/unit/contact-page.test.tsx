@@ -27,8 +27,9 @@ async function renderPage(env: Record<string, string>) {
 }
 
 describe("Contact information", () => {
-  it("shows only company and service state when nothing else is configured", async () => {
-    expect(await renderPage({})).toEqual(["company", "service"]);
+  it("shows only company, NMLS ID and service state when nothing else is configured", async () => {
+    expect(await renderPage({})).toEqual(["company", "nmls", "service"]);
+    expect(within(screen.getByTestId("contact-info")).getByText("NMLS #2901122")).toBeTruthy();
     expect(within(screen.getByTestId("contact-info")).getByText("Green Valor Lending LLC")).toBeTruthy();
     expect(within(screen.getByTestId("contact-info")).getByText("Florida")).toBeTruthy();
     expect(screen.getByTestId("contact-pending")).toBeTruthy();
@@ -40,7 +41,7 @@ describe("Contact information", () => {
       NEXT_PUBLIC_COMPANY_PHONE: "8135550100",
       NEXT_PUBLIC_BUSINESS_HOURS: "Monday to Friday, 9 a.m. to 5 p.m. ET",
     });
-    expect(rows).toEqual(["company", "email", "phone", "service", "hours"]);
+    expect(rows).toEqual(["company", "nmls", "email", "phone", "service", "hours"]);
     expect(screen.getByRole("link", { name: "(813) 555-0100" }).getAttribute("href")).toBe(
       "tel:+18135550100",
     );

@@ -55,7 +55,9 @@ describe("About page content", () => {
 
   it("describes the broker business model correctly", () => {
     const who = c.whoWeAre.paragraphs.join(" ");
-    expect(who).toMatch(/veteran-owned and operated mortgage brokerage serving borrowers across Florida/);
+    expect(who).toMatch(
+      /veteran-owned and operated mortgage brokerage helping individuals and families navigate their mortgage options/,
+    );
     expect(who).toMatch(/lender underwrites, makes the credit decision, and funds the loan/);
     expect(allCopy).not.toMatch(
       /\bwe (approve|fund|underwrite|lend)\b|direct lender|mortgage lender\b(?! underwrites)/,

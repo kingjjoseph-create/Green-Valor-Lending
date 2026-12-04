@@ -8,6 +8,7 @@
  * Do not add encryption, retention-period or certification claims until they
  * are implemented and verified.
  */
+import { getServiceAreaText } from "@/lib/company";
 import type { LegalPageContent } from "./types";
 
 export const privacyContent: LegalPageContent = {
@@ -21,7 +22,7 @@ export const privacyContent: LegalPageContent = {
       id: "about",
       heading: "About this policy",
       body: [
-        'This Privacy Policy explains how Green Valor Lending LLC ("Green Valor," "we," "us," or "our") collects, uses, and shares information through this website. Green Valor is a mortgage broker serving properties in Florida.',
+        `This Privacy Policy explains how Green Valor Lending LLC ("Green Valor," "we," "us," or "our") collects, uses, and shares information through this website. Green Valor is a mortgage broker serving properties in ${getServiceAreaText()}.`,
         "This policy covers information collected through the website. If you apply for a mortgage loan, you will receive separate privacy notices required by federal law, including the Gramm-Leach-Bliley Act. Those notices govern the information collected in your application.",
       ],
     },

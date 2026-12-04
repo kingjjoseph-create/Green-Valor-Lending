@@ -1,4 +1,4 @@
-import { Building2, Clock, Mail, MapPin, MapPinned, Phone, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Building2, Clock, Mail, MapPin, MapPinned, Phone, type LucideIcon } from "lucide-react";
 
 import { company } from "@/config/company";
 import { contactContent } from "@/content/contact";
@@ -8,13 +8,13 @@ import { PageHero } from "@/components/layout/page-hero";
 import { SectionContainer } from "@/components/layout/section-container";
 import { CTAButton } from "@/components/shared/cta-button";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { formatAddress, formatPhone, hasValue, phoneHref } from "@/lib/company";
+import { formatAddress, formatPhone, getNmlsLine, hasValue, phoneHref } from "@/lib/company";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
   title: "Contact",
   description:
-    "Contact Green Valor Lending, a veteran-owned Florida mortgage brokerage, with questions about residential or Non-QM mortgage options or our services.",
+    "Contact Green Valor Lending, a veteran-owned wholesale mortgage brokerage, with questions about residential or Non-QM mortgage options or our services.",
   path: "/contact",
 });
 
@@ -23,6 +23,8 @@ type Row = { key: string; icon: LucideIcon; label: string; value: React.ReactNod
 /** Only rows with a verified, configured value. Blank rows are never rendered. */
 function contactRows(): Row[] {
   const rows: Row[] = [{ key: "company", icon: Building2, label: "Company", value: company.legalName }];
+  const nmls = getNmlsLine();
+  if (nmls) rows.push({ key: "nmls", icon: BadgeCheck, label: "Company NMLS ID", value: nmls });
   if (hasValue(company.email))
     rows.push({
       key: "email",
@@ -51,7 +53,7 @@ function contactRows(): Row[] {
   rows.push({
     key: "service",
     icon: MapPinned,
-    label: "Service state",
+    label: company.licensedStates.length > 1 ? "Service states" : "Service state",
     value: contactContent.info.serviceArea,
   });
   if (hasValue(company.businessHours))

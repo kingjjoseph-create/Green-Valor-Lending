@@ -4,7 +4,7 @@
     "status": "pending",
     "verifiedOn": null,
     "reviewer": null,
-    "_note": "Set status to \"active\" only after confirming the company record on NMLS Consumer Access and the Florida OFR license search. A pending NMLS ID is not an active license."
+    "_note": "State license verification. The company NMLS ID (2901122) was issued, but an NMLS ID is not a state license. Set status to \"active\" only after confirming, on NMLS Consumer Access and each licensed state's regulator license search (Florida OFR), that every state license in src/config/licensing.json is active, and its license number is recorded there."
   },
   "legalContent": { "approved": false, "reviewer": null, "date": null },
   "privacyPractices": { "approved": false, "reviewer": null, "date": null },

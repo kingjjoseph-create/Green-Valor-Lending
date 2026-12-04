@@ -10,9 +10,12 @@ import { getReleaseBlockers } from "../src/lib/release-blockers.mjs";
 const approvals = JSON.parse(
   readFileSync(new URL("../src/config/compliance-approvals.json", import.meta.url), "utf8"),
 );
+const licensing = JSON.parse(readFileSync(new URL("../src/config/licensing.json", import.meta.url), "utf8"));
 const blockers = getReleaseBlockers(approvals, {
-  nmlsId: process.env.NEXT_PUBLIC_COMPANY_NMLS_ID ?? null,
-  stateLicenseNumber: process.env.NEXT_PUBLIC_FL_LICENSE_NUMBER ?? null,
+  nmlsId: licensing.nmlsId,
+  stateLicenseNumbers: licensing.licensedStates.map(
+    (/** @type {{ licenseNumber: string | null }} */ s) => s.licenseNumber,
+  ),
   phone: process.env.NEXT_PUBLIC_COMPANY_PHONE ?? null,
   email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? null,
 });

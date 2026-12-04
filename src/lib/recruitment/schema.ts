@@ -137,7 +137,7 @@ export function validateRecruitment(input: Record<string, unknown>): ValidationR
     errors.phone = "Enter a valid phone number, including area code.";
 
   const location = clean(input.location);
-  if (!location) errors.location = "Enter your Florida location or intended work location.";
+  if (!location) errors.location = "Enter your location or intended work location.";
   else if (location.length > LIMITS.location) errors.location = `Use ${LIMITS.location} characters or fewer.`;
 
   const profession = clean(input.profession);

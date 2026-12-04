@@ -27,7 +27,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Borrower Resources",
   description:
-    "Mortgage education for Florida borrowers: a payment calculator, mortgage basics, an overview of the loan process, and answers to common questions.",
+    "Mortgage education for homebuyers and homeowners: a payment calculator, mortgage basics, an overview of the loan process, and answers to common questions.",
   path: "/resources",
 });
 

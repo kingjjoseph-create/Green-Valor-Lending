@@ -23,7 +23,7 @@ export const residentialContent = {
     eyebrow: "Residential financing",
     title: "How Residential Financing Works With a Broker.",
     description:
-      "Green Valor Lending is a mortgage broker. We connect qualifying Florida borrowers with residential financing options offered through wholesale lending partners. We are not the lender, so it helps to know who does what.",
+      "Green Valor Lending is a mortgage broker. We connect qualifying borrowers with residential financing options offered through wholesale lending partners. We are not the lender, so it helps to know who does what.",
     roles: [
       {
         id: "broker" as const,

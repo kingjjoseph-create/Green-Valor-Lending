@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import approvals from "./src/config/compliance-approvals.json";
+import licensing from "./src/config/licensing.json";
 import { getReleaseBlockers } from "./src/lib/release-blockers.mjs";
 
 /**
@@ -13,8 +14,8 @@ const publicLaunch =
   process.env.LAUNCH_CHECK?.trim().toLowerCase() === "strict";
 if (publicLaunch) {
   const blockers = getReleaseBlockers(approvals, {
-    nmlsId: process.env.NEXT_PUBLIC_COMPANY_NMLS_ID ?? null,
-    stateLicenseNumber: process.env.NEXT_PUBLIC_FL_LICENSE_NUMBER ?? null,
+    nmlsId: licensing.nmlsId,
+    stateLicenseNumbers: licensing.licensedStates.map((s) => s.licenseNumber),
     phone: process.env.NEXT_PUBLIC_COMPANY_PHONE ?? null,
     email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? null,
   });

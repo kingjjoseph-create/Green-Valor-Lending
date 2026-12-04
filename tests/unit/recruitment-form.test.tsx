@@ -21,7 +21,7 @@ function fillValid() {
     target: { value: validInquiry.email },
   });
   fireEvent.change(byId("phone"), { target: { value: validInquiry.phone } });
-  fireEvent.change(field(/florida location/i), { target: { value: validInquiry.location } });
+  fireEvent.change(field(/your location/i), { target: { value: validInquiry.location } });
   fireEvent.change(field(/current profession/i), { target: { value: validInquiry.profession } });
   fireEvent.change(field(/mortgage industry experience/i), { target: { value: validInquiry.experience } });
   fireEvent.change(field(/licensing status/i), { target: { value: validInquiry.licensingStatus } });
@@ -36,7 +36,7 @@ describe("RecruitmentForm", () => {
     const { container } = render(<RecruitmentForm />);
     for (const label of [
       /full name/i,
-      /florida location or intended work location/i,
+      /your location or intended work location/i,
       /current profession/i,
       /mortgage industry experience/i,
       /current mlo licensing status/i,

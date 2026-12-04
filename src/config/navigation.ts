@@ -1,3 +1,5 @@
+import licensingRecord from "./licensing.json";
+
 export type NavItem = {
   title: string;
   href: string;
@@ -31,7 +33,8 @@ export const legalNav: NavItem[] = [
 
 export const nmlsConsumerAccess: NavItem = {
   title: "NMLS Consumer Access",
-  href: "https://www.nmlsconsumeraccess.org/",
+  /** The company's verified NMLS Consumer Access page once recorded, otherwise the official search page. */
+  href: licensingRecord.nmlsConsumerAccessProfileUrl ?? "https://www.nmlsconsumeraccess.org/",
   external: true,
 };
 

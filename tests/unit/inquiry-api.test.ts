@@ -65,7 +65,7 @@ describe("POST /api/inquiry", () => {
     crm();
     const res = await post({ ...valid, propertyState: "NY" });
     expect(res.status).toBe(400);
-    expect((await res.json()).errors.propertyState).toMatch(/Florida only/);
+    expect((await res.json()).errors.propertyState).toMatch(/subject to licensing and availability/);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

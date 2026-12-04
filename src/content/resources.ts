@@ -5,6 +5,8 @@
  * rates, credit-score thresholds, closing timelines, or down-payment
  * minimums. Green Valor is a broker; lenders underwrite, decide and fund.
  */
+import { getServiceAreaText } from "@/lib/company";
+
 export const resourcesContent = {
   hero: {
     eyebrow: "Borrower resources",
@@ -148,9 +150,8 @@ export const resourcesContent = {
       },
       {
         category: "Getting started",
-        question: "Do you help borrowers outside Florida?",
-        answer:
-          "Green Valor Lending arranges mortgage loans only for properties located in the State of Florida.",
+        question: "Which states do you serve?",
+        answer: `Mortgage services are subject to licensing. Green Valor Lending currently arranges mortgage loans only for properties located in ${getServiceAreaText()}. Our Licensing page always shows the states where we are licensed.`,
       },
       {
         category: "Credit and qualifying",

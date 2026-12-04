@@ -298,7 +298,7 @@ export function RecruitmentForm({ requestedPathway }: { requestedPathway?: strin
           </Field>
           <Field
             name="location"
-            label="Florida location or intended work location"
+            label="Your location or intended work location"
             required
             hint="City or county, e.g. Tampa or Orange County."
             error={e.location}

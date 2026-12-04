@@ -25,7 +25,7 @@ const allApproved: Approvals = {
   disclosures: ok,
   advertisingReview: ok,
 };
-const allFacts = { nmlsId: "1234567", stateLicenseNumber: "MBR1234", phone: "8135550100", email: null };
+const allFacts = { nmlsId: "1234567", stateLicenseNumbers: ["MBR1234"], phone: "8135550100", email: null };
 
 describe("release blocker rules", () => {
   it("treats only numeric values as NMLS IDs", () => {
@@ -47,12 +47,14 @@ describe("release blocker rules", () => {
     expect(isApproved({ ...ok, approved: false })).toBe(false);
   });
 
-  it("never treats a pending NMLS ID or pending status as an active license", () => {
+  it("never treats an NMLS ID alone, or a pending status, as an active state license", () => {
     const lv = allApproved.licenseVerification!;
     expect(isLicenseVerified(lv, allFacts)).toBe(true);
     expect(isLicenseVerified({ ...lv, status: "pending" }, allFacts)).toBe(false);
     expect(isLicenseVerified(lv, { ...allFacts, nmlsId: "Pending" })).toBe(false);
-    expect(isLicenseVerified(lv, { ...allFacts, stateLicenseNumber: null })).toBe(false);
+    expect(isLicenseVerified(lv, { ...allFacts, stateLicenseNumbers: [null] })).toBe(false);
+    expect(isLicenseVerified(lv, { ...allFacts, stateLicenseNumbers: [] })).toBe(false);
+    expect(isLicenseVerified(lv, { ...allFacts, stateLicenseNumbers: ["MBR1234", " "] })).toBe(false);
     expect(isLicenseVerified({ ...lv, verifiedOn: null }, allFacts)).toBe(false);
     expect(isLicenseVerified({ ...lv, reviewer: null }, allFacts)).toBe(false);
   });
@@ -83,11 +85,14 @@ describe("release blocker rules", () => {
 });
 
 describe("publication guard", () => {
-  it("keeps the site unindexed and the license unverified, even with the indexing flag on", async () => {
+  it("keeps the site unindexed and the license unverified with the NMLS ID issued, even with the indexing flag on", async () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
-    vi.stubEnv("NEXT_PUBLIC_COMPANY_NMLS_ID", "1234567");
-    vi.stubEnv("NEXT_PUBLIC_FL_LICENSE_NUMBER", "MBR1234");
     const c = await import("@/lib/compliance");
+    expect(c.launchFacts.nmlsId).toBe("2901122");
+    // An issued NMLS ID does not clear the state-license blockers.
+    expect(c.releaseBlockers.map((b) => b.id)).toEqual(
+      expect.arrayContaining(["license-unverified", "identification-missing"]),
+    );
     expect(c.licenseVerified).toBe(false);
     expect(c.launchReady).toBe(false);
     expect(c.indexingAllowed).toBe(false);

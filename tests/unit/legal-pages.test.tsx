@@ -14,8 +14,17 @@ import { LicensingNotice } from "@/components/layout/licensing-notice";
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  vi.doUnmock("@/config/licensing.json");
   vi.resetModules();
 });
+
+/** Swap in a different licensing record for one test. */
+function mockLicensing(record: Record<string, unknown>) {
+  vi.doMock("@/config/licensing.json", async (importOriginal) => {
+    const actual = (await importOriginal<{ default: Record<string, unknown> }>()).default;
+    return { default: { ...actual, ...record } };
+  });
+}
 
 const textOf = (c: LegalPageContent) =>
   c.sections
@@ -26,13 +35,7 @@ const textOf = (c: LegalPageContent) =>
 const OFFICIAL_HOSTS = ["flofr.gov", "www.consumerfinance.gov", "www.nmlsconsumeraccess.org"];
 
 async function renderRoute(route: string, env: Record<string, string> = {}) {
-  for (const k of [
-    "NEXT_PUBLIC_COMPANY_NMLS_ID",
-    "NEXT_PUBLIC_FL_LICENSE_NUMBER",
-    "NEXT_PUBLIC_COMPANY_EMAIL",
-    "NEXT_PUBLIC_COMPANY_PHONE",
-  ])
-    vi.stubEnv(k, env[k] ?? "");
+  for (const k of ["NEXT_PUBLIC_COMPANY_EMAIL", "NEXT_PUBLIC_COMPANY_PHONE"]) vi.stubEnv(k, env[k] ?? "");
   vi.resetModules();
   const { default: Page } = await import(`@/app${route}/page`);
   render(<Page />);
@@ -66,39 +69,50 @@ describe("legal pages", () => {
 });
 
 describe("Licensing page", () => {
-  it("shows pending status and no license numbers while nothing is issued", async () => {
+  it("shows the company NMLS ID, keeps the state license separate, and does not call it verified", async () => {
     await renderRoute("/licensing");
     const table = screen.getByTestId("licensing-table");
     expect(within(table).getByText("Green Valor Lending LLC")).toBeTruthy();
-    expect(within(table).getAllByText("Not yet issued")).toHaveLength(2);
-    expect(within(table).getByText("Pending; not yet verified")).toBeTruthy();
-    expect(within(table).getByText(/None yet\. Green Valor plans to serve Florida only\./)).toBeTruthy();
-    expect(screen.getByTestId("license-pending").textContent).toMatch(
-      /pending NMLS ID is not an active license/,
-    );
-    expect(table.textContent).not.toMatch(/#\s*\d|\bpending\b.*#/i);
+    expect(within(table).getByText("Wholesale Mortgage Brokerage")).toBeTruthy();
+    expect(within(table).getByText("2901122")).toBeTruthy();
+    expect(within(table).getByText("Florida")).toBeTruthy();
+    expect(within(table).getByText("Not yet on file; being verified")).toBeTruthy();
+    expect(within(table).getByText("Not yet verified")).toBeTruthy();
+    // The NMLS ID is never reused as the Florida license number.
+    const flRow = within(table).getByText("Florida mortgage broker license number").closest("tr")!;
+    expect(flRow.textContent).not.toContain("2901122");
+    const status = screen.getByTestId("license-pending").textContent ?? "";
+    expect(status).toMatch(/NMLS ID is not by itself a state license/);
+    expect(status).not.toMatch(/pending NMLS|NMLS ID is pending|awaiting NMLS/i);
     expect(screen.queryByTestId("license-verified")).toBeNull();
   });
 
-  it("an issued NMLS ID alone does not make the license verified or the state licensed", async () => {
-    await renderRoute("/licensing", {
-      NEXT_PUBLIC_COMPANY_NMLS_ID: "1234567",
-      NEXT_PUBLIC_FL_LICENSE_NUMBER: "MBR9999",
+  it("shows a state license number from config without marking it verified", async () => {
+    mockLicensing({
+      licensedStates: [
+        {
+          code: "FL",
+          name: "Florida",
+          licenseNumber: "MBR9999",
+          regulator: "Florida Office of Financial Regulation",
+        },
+      ],
     });
+    await renderRoute("/licensing");
     const table = screen.getByTestId("licensing-table");
-    expect(within(table).getByText("1234567")).toBeTruthy();
     expect(within(table).getByText("MBR9999")).toBeTruthy();
-    expect(within(table).getByText("Pending; not yet verified")).toBeTruthy();
-    expect(within(table).queryByText("Florida")).toBeNull();
+    expect(within(table).getByText("Not yet verified")).toBeTruthy();
     expect(screen.getByTestId("license-pending")).toBeTruthy();
   });
 
   it("never prints a placeholder such as 'Pending' as an NMLS ID", async () => {
-    await renderRoute("/licensing", { NEXT_PUBLIC_COMPANY_NMLS_ID: "Pending" });
-    expect(within(screen.getByTestId("licensing-table")).getAllByText("Not yet issued")).toHaveLength(2);
+    mockLicensing({ nmlsId: "Pending" });
+    await renderRoute("/licensing");
+    expect(within(screen.getByTestId("licensing-table")).getByText("Not yet issued")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/NMLS #\s*Pending/i);
   });
 
-  it("links the NMLS Consumer Access home page, never an invented detail page", async () => {
+  it("links the NMLS Consumer Access search page, never an invented detail page", async () => {
     await renderRoute("/licensing");
     const hrefs = [...document.querySelectorAll<HTMLAnchorElement>("a")].map((a) => a.href);
     const nmls = hrefs.filter((h) => h.includes("nmlsconsumeraccess"));
@@ -248,6 +262,8 @@ describe("site-wide licensing notice", () => {
     render(<LicensingNotice />);
     const n = screen.getByRole("complementary", { name: "Licensing status" });
     expect(n.textContent).toMatch(/we do not take mortgage loan applications/);
+    expect(n.textContent).toContain("Green Valor Lending LLC | NMLS #2901122");
+    expect(n.textContent).not.toMatch(/completing its mortgage licensing|NMLS.{0,10}pending/i);
     expect(within(n).getByRole("link", { name: "Licensing status" }).getAttribute("href")).toBe("/licensing");
   });
 });
