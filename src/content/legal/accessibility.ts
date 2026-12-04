@@ -52,6 +52,7 @@ export const accessibilityContent: LegalPageContent = {
       heading: "Known limitations",
       body: [
         "Some services we link to are operated by others, such as a secure mortgage application portal, government websites, and, if enabled on our forms, a security challenge from Cloudflare. Their accessibility is outside our control, but please tell us if one of them is a barrier and we will help you another way.",
+        "The silent background video at the top of our homepage plays automatically and does not have a pause button. It contains no information you need, and it does not play if your device is set to reduce motion.",
       ],
     },
     {

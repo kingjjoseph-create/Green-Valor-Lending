@@ -4,7 +4,7 @@
  * muted, has no audio track, and is hidden from assistive technology.
  */
 export const homeHeroVideo = {
-  /** H.264 MP4, 960x540, 24 fps, about 20 seconds, no audio (re-encoded from the file Green Valor supplied). */
+  /** H.264 MP4, 960x540, 24 fps, about 39 seconds, no audio (re-encoded from the file Green Valor supplied on 2026-12-04). */
   src: "/videos/home-hero.mp4",
   poster: "/videos/home-hero-poster.webp",
   width: 960,

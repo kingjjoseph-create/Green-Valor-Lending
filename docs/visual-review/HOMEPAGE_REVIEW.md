@@ -52,15 +52,15 @@ Screenshots were captured from a production build (`next build && next start`) w
 
 ## Hero video (added 2026-11-02)
 
-- Source: the video Green Valor supplied (19.75 s, 960×540, 24 fps, 14.4 MB).
-- Re-encoded to `public/videos/home-hero.mp4`: H.264, CRF 27, audio removed, faststart, 2.1 MB. A VP9 WebM came out larger, so it was dropped.
+- Source (replaced 2026-12-04): the new video Green Valor supplied (38.6 s, 1920×1080, 30 fps, 72.6 MB .mov with audio). The original was 19.75 s.
+- Re-encoded to `public/videos/home-hero.mp4`: 960×540, 24 fps, H.264, CRF 27, audio removed, faststart, 2.9 MB. A VP9 WebM came out larger, so it was dropped.
 - Poster: `home-hero-poster.webp` (768 px, 46 KB).
 - Playback:
   - Muted, looped, inline, and hidden from assistive technology.
   - Starts from script, only when reduced motion is off and Data Saver is not on.
   - Pauses while scrolled out of view.
-  - A visible Pause/Play button covers WCAG 2.2.2.
+  - No Pause/Play button (removed at the business's request, 2026-12-04). This does not meet WCAG 2.2.2 (Pause, Stop, Hide); it is listed under Known limitations in the Accessibility statement and in COMPLIANCE_REVIEW.md.
 - Overlay: `#02331D` at 35% over the whole frame.
   - Desktop: plus a left-to-right scrim (85% → 55% → 0%) behind the copy.
   - Mobile: plus a 55% scrim.
-- Tests: `hero-video.test.tsx`, plus smoke checks for autoplay, loop, muted, aria-hidden, pause/resume, and no playback under reduced motion.
+- Tests: `hero-video.test.tsx`, plus smoke checks for autoplay, loop, muted, aria-hidden, no pause/play control, and no playback under reduced motion.
