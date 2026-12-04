@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HeroVideo } from "@/components/home/hero-video";
@@ -40,22 +40,19 @@ describe("home hero video", () => {
     expect(v.hasAttribute("autoplay")).toBe(false);
   });
 
-  it("plays when motion is allowed, and the button pauses and resumes it", async () => {
+  it("plays when motion is allowed, with no on-page pause or play control", async () => {
     await act(async () => render(<HeroVideo />));
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
-    const pause = screen.getByRole("button", { name: "Pause background video" });
-    await act(async () => fireEvent.click(pause));
-    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Play background video" })));
-    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2);
-    expect(screen.getByRole("button", { name: "Pause background video" })).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
+    const v = screen.getByTestId("home-hero-video") as HTMLVideoElement;
+    expect(v.hasAttribute("controls")).toBe(false);
   });
 
-  it("never starts under prefers-reduced-motion, but offers a play button", async () => {
+  it("never starts under prefers-reduced-motion", async () => {
     reduce = true;
     await act(async () => render(<HeroVideo />));
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Play background video" })).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("keeps the approved hero copy and one h1 over the video", async () => {

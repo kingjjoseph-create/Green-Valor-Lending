@@ -738,7 +738,7 @@ for (const viewport of viewports) {
     () => getComputedStyle(document.querySelector(".gv-fade-in")).animationName,
   );
   if (animated !== "gv-fade-up") fail(`motion: hero fade-in not applied (got ${animated})`);
-  // Hero video: muted, looping, playing, hidden from assistive tech; the pause button works.
+  // Hero video: muted, looping, playing, hidden from assistive tech; no pause/play control (business request).
   const video = page.getByTestId("home-hero-video");
   await page.waitForFunction(() => !document.querySelector("[data-testid=home-hero-video]").paused, null, {
     timeout: 10_000,
@@ -749,11 +749,9 @@ for (const viewport of viewports) {
     hidden: el.getAttribute("aria-hidden"),
   }));
   if (!v.muted || !v.loop || v.hidden !== "true") fail(`hero video attributes wrong: ${JSON.stringify(v)}`);
-  const toggle = page.getByRole("button", { name: "Pause background video" });
-  await toggle.click();
-  if (!(await video.evaluate((el) => el.paused))) fail("hero video did not pause");
-  await page.getByRole("button", { name: "Play background video" }).click();
-  if (await video.evaluate((el) => el.paused)) fail("hero video did not resume");
+  if ((await page.getByRole("button", { name: /background video/i }).count()) !== 0)
+    fail("hero video pause/play control should be removed");
+  if (await video.evaluate((el) => el.hasAttribute("controls"))) fail("hero video shows native controls");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(300);
   await axe(page, "motion / scrolled to bottom");
@@ -771,8 +769,6 @@ for (const viewport of viewports) {
   await page.waitForTimeout(1000);
   if (!(await page.getByTestId("home-hero-video").evaluate((el) => el.paused)))
     fail("reduced motion: hero video should not play");
-  if (!(await page.getByRole("button", { name: "Play background video" }).isVisible()))
-    fail("reduced motion: play button missing");
   await context.close();
 }
 
