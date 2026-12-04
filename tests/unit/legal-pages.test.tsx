@@ -69,40 +69,40 @@ describe("legal pages", () => {
 });
 
 describe("Licensing page", () => {
-  it("shows the company NMLS ID, keeps the state license separate, and does not call it verified", async () => {
+  it("shows the NMLS ID, the Florida license number and a verified status in separate rows", async () => {
     await renderRoute("/licensing");
     const table = screen.getByTestId("licensing-table");
     expect(within(table).getByText("Green Valor Lending LLC")).toBeTruthy();
     expect(within(table).getByText("Wholesale Mortgage Brokerage")).toBeTruthy();
     expect(within(table).getByText("2901122")).toBeTruthy();
     expect(within(table).getByText("Florida")).toBeTruthy();
-    expect(within(table).getByText("Not yet on file; being verified")).toBeTruthy();
-    expect(within(table).getByText("Not yet verified")).toBeTruthy();
-    // The NMLS ID is never reused as the Florida license number.
     const flRow = within(table).getByText("Florida mortgage broker license number").closest("tr")!;
+    expect(flRow.textContent).toContain("MBR8803");
     expect(flRow.textContent).not.toContain("2901122");
-    const status = screen.getByTestId("license-pending").textContent ?? "";
-    expect(status).toMatch(/NMLS ID is not by itself a state license/);
-    expect(status).not.toMatch(/pending NMLS|NMLS ID is pending|awaiting NMLS/i);
-    expect(screen.queryByTestId("license-verified")).toBeNull();
+    expect(within(table).getByText(/^Active \(verified December 3, 2026\)$/)).toBeTruthy();
+    const status = screen.getByTestId("license-verified").textContent ?? "";
+    expect(status).toMatch(/licensed mortgage broker in Florida/);
+    expect(screen.queryByTestId("license-pending")).toBeNull();
   });
 
-  it("shows a state license number from config without marking it verified", async () => {
+  it("does not show a license as verified when its number is missing", async () => {
     mockLicensing({
       licensedStates: [
         {
           code: "FL",
           name: "Florida",
-          licenseNumber: "MBR9999",
+          licenseNumber: null,
           regulator: "Florida Office of Financial Regulation",
         },
       ],
     });
     await renderRoute("/licensing");
     const table = screen.getByTestId("licensing-table");
-    expect(within(table).getByText("MBR9999")).toBeTruthy();
+    expect(within(table).getByText("Not yet on file; being verified")).toBeTruthy();
     expect(within(table).getByText("Not yet verified")).toBeTruthy();
-    expect(screen.getByTestId("license-pending")).toBeTruthy();
+    expect(screen.getByTestId("license-pending").textContent).toMatch(
+      /NMLS ID is not by itself a state license/,
+    );
   });
 
   it("never prints a placeholder such as 'Pending' as an NMLS ID", async () => {

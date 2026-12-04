@@ -116,10 +116,16 @@ for (const viewport of viewports) {
     if (/Florida[- ]only|Florida Mortgage Brokerage|nationwide|all 50 states/i.test(text))
       fail(`${label}: state-exclusive or nationwide marketing wording`);
     if (/Equal Housing/i.test(text)) fail(`${label}: Equal Housing shown before approval`);
-    // Publication guard: licensing is unverified, so every page carries the notice.
-    if (!(await page.getByTestId("licensing-notice").isVisible())) fail(`${label}: licensing notice missing`);
-    if (/Start Your Secure Mortgage Application/.test(text))
-      fail(`${label}: application link shown before licensing`);
+    // Licensing is recorded as verified: no "licensing in progress" notice on any page.
+    if ((await page.getByTestId("licensing-notice").count()) !== 0)
+      fail(`${label}: licensing notice still shown`);
+    if (/we do not take mortgage loan applications|being verified/i.test(text))
+      fail(`${label}: unverified-licensing wording still shown`);
+    if (route === "/licensing") {
+      if (!(await page.getByTestId("license-verified").isVisible()))
+        fail(`${label}: verified status missing`);
+      if (!/MBR8803/.test(text)) fail(`${label}: Florida license number missing`);
+    }
     if (LEGAL_ROUTES.includes(route) && !(await page.getByTestId("legal-draft-banner").isVisible()))
       fail(`${label}: legal page missing its draft banner`);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

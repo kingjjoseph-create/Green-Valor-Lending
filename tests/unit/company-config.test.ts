@@ -17,8 +17,8 @@ describe("company config", () => {
     expect(company.licensing.nmlsId).toBe("2901122");
     expect(company.businessType).toBe("Wholesale Mortgage Brokerage");
     expect(company.veteranOwned).toBe(true);
-    // The Florida license number is not on file yet and must never be filled with a guess or the NMLS ID.
-    expect(company.licensedStates[0]!.licenseNumber).toBeNull();
+    // The Florida license number, as supplied by management; never the NMLS ID.
+    expect(company.licensedStates[0]!.licenseNumber).toBe("MBR8803");
   });
 
   it("keeps state-exclusive wording out of the general company descriptions", () => {

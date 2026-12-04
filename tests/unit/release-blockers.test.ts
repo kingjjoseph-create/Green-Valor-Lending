@@ -78,22 +78,31 @@ describe("release blocker rules", () => {
     ]);
   });
 
-  it("ships with every sign-off still open (nothing is pre-approved in the repo)", () => {
-    expect(getReleaseBlockers(approvals as Approvals, allFacts).length).toBe(7);
-    expect(approvals.licenseVerification.status).toBe("pending");
+  it("ships with every counsel sign-off still open (only licensing is recorded as verified)", () => {
+    expect(getReleaseBlockers(approvals as Approvals, allFacts).length).toBe(6);
+    expect(approvals.licenseVerification.status).toBe("active");
+    expect(isIsoDate(approvals.licenseVerification.verifiedOn)).toBe(true);
+    for (const key of [
+      "legalContent",
+      "privacyPractices",
+      "formConsent",
+      "loanProducts",
+      "disclosures",
+      "advertisingReview",
+    ] as const)
+      expect(approvals[key].approved).toBe(false);
   });
 });
 
 describe("publication guard", () => {
-  it("keeps the site unindexed and the license unverified with the NMLS ID issued, even with the indexing flag on", async () => {
+  it("treats licensing as verified but keeps the site unindexed until counsel signs off, even with the indexing flag on", async () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
     const c = await import("@/lib/compliance");
-    expect(c.launchFacts.nmlsId).toBe("2901122");
-    // An issued NMLS ID does not clear the state-license blockers.
-    expect(c.releaseBlockers.map((b) => b.id)).toEqual(
-      expect.arrayContaining(["license-unverified", "identification-missing"]),
-    );
-    expect(c.licenseVerified).toBe(false);
+    expect(c.launchFacts).toMatchObject({ nmlsId: "2901122", stateLicenseNumbers: ["MBR8803"] });
+    expect(c.licenseVerified).toBe(true);
+    const ids = c.releaseBlockers.map((b) => b.id);
+    expect(ids).not.toContain("license-unverified");
+    expect(ids).not.toContain("identification-missing");
     expect(c.launchReady).toBe(false);
     expect(c.indexingAllowed).toBe(false);
     const robots = (await import("@/app/robots")).default();
@@ -102,7 +111,7 @@ describe("publication guard", () => {
 
   it("fails a public-launch build while blockers remain", async () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
-    await expect(import("../../next.config")).rejects.toThrow(/Public launch blocked by 9 release blocker/);
+    await expect(import("../../next.config")).rejects.toThrow(/Public launch blocked by 7 release blocker/);
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "");
     vi.stubEnv("LAUNCH_CHECK", "strict");
