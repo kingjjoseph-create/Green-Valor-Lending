@@ -35,6 +35,7 @@ describe("homepage content: approved copy", () => {
     expect(homeContent.finalCta.primary.href).toBe("/get-started");
     expect(homeContent.finalCta.secondary.href).toBe("/careers");
     expect(homeContent.whoWeAre.link.href).toBe("/about");
+    expect(homeContent.calculatorShortcut.cta.href).toBe("/resources#calculator");
   });
 });
 
