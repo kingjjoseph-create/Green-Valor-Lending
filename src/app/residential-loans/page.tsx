@@ -35,7 +35,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Residential Loans",
   description:
-    "Learn about conventional, FHA, and VA home loans for Florida properties, and how Green Valor Lending, a mortgage broker, helps you explore purchase and refinance options.",
+    "Learn about conventional, FHA, and VA home loans, and how Green Valor Lending, a veteran-owned mortgage broker, helps homebuyers and homeowners explore purchase and refinance options.",
   path: "/residential-loans",
 });
 

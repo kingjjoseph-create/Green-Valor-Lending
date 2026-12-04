@@ -4,7 +4,12 @@ import { ExternalLink, House } from "lucide-react";
 import { company } from "@/config/company";
 import { footerNav, type NavItem } from "@/config/navigation";
 import { LegalDisclaimer } from "@/components/shared/legal-disclaimer";
-import { formatAddress, getContactChannels, getNmlsLine, getSocialLinks } from "@/lib/company";
+import {
+  formatAddress,
+  getCompanyIdentificationLine,
+  getContactChannels,
+  getSocialLinks,
+} from "@/lib/company";
 import { Container } from "./container";
 import { Logo } from "./logo";
 
@@ -50,7 +55,6 @@ function FooterLink({ item }: { item: NavItem }) {
 export function Footer() {
   const contact = getContactChannels();
   const social = getSocialLinks();
-  const nmls = getNmlsLine();
   const address = company.address ? formatAddress(company.address) : null;
 
   return (
@@ -129,8 +133,9 @@ export function Footer() {
             </p>
           )}
           <p className="mt-6 type-legal text-white/70">
-            &copy; <CopyrightYear /> {company.legalName}. All rights reserved.
-            {nmls ? ` ${nmls}.` : null}
+            &copy; <CopyrightYear />{" "}
+            <span data-testid="footer-identification">{getCompanyIdentificationLine()}</span>. All rights
+            reserved.
           </p>
         </div>
       </Container>

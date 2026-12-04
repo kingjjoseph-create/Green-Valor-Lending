@@ -8,7 +8,7 @@ import { company } from "@/config/company";
 
 export const homeContent = {
   hero: {
-    eyebrow: "Veteran-Owned & Operated | Florida Mortgage Brokerage",
+    eyebrow: "Veteran-Owned & Operated | Mortgage Brokerage",
     title: company.brand.tagline,
     description:
       "Personalized residential and Non-QM mortgage solutions, guided by integrity, education, and a commitment to those we serve.",
@@ -21,7 +21,7 @@ export const homeContent = {
     eyebrow: "Who we are",
     title: "Rooted in Service. Committed to Your Future.",
     paragraphs: [
-      "Green Valor Lending is a veteran-owned and operated mortgage brokerage serving borrowers across Florida. As a broker, we work with wholesale lending partners to help you compare residential and Non-QM financing options that may fit your goals.",
+      "Green Valor Lending is a veteran-owned and operated mortgage brokerage helping homebuyers, homeowners, and real estate investors navigate their mortgage options. As a broker, we work with wholesale lending partners to help you compare residential and Non-QM financing options that may fit your goals.",
       "We bring the values of a veteran-owned business to every conversation: listen first, explain clearly, and follow through.",
     ],
     highlights: [

@@ -12,7 +12,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Get Started",
   description:
-    "Tell Green Valor Lending about your Florida financing goals in four short steps. A preliminary inquiry, not a loan application.",
+    "Tell Green Valor Lending about your financing goals in four short steps. A preliminary inquiry, not a loan application.",
   path: "/get-started",
 });
 

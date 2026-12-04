@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPhone, getContactChannels, getNmlsLine, hasValue, phoneHref } from "@/lib/company";
+import {
+  formatList,
+  formatPhone,
+  getCompanyIdentificationLine,
+  getContactChannels,
+  getNmlsConsumerAccessUrl,
+  getNmlsId,
+  getNmlsLine,
+  getServiceAreaText,
+  hasValue,
+  isServiceState,
+  phoneHref,
+} from "@/lib/company";
 
 describe("company helpers", () => {
   it("hasValue rejects null, undefined and blank strings", () => {
@@ -17,8 +29,27 @@ describe("company helpers", () => {
     expect(phoneHref("305-555-0100")).toBe("tel:+13055550100");
   });
 
-  it("hides the NMLS line while the ID is pending", () => {
-    expect(getNmlsLine()).toBeNull();
+  it("renders the company NMLS ID from central config", () => {
+    expect(getNmlsId()).toBe("2901122");
+    expect(getNmlsLine()).toBe("NMLS #2901122");
+    expect(getCompanyIdentificationLine()).toBe("Green Valor Lending LLC | NMLS #2901122");
+  });
+
+  it("links the official NMLS Consumer Access search until a verified profile URL is recorded", () => {
+    expect(getNmlsConsumerAccessUrl()).toBe("https://www.nmlsconsumeraccess.org/");
+  });
+
+  it("serves only the licensed states in config", () => {
+    expect(getServiceAreaText()).toBe("Florida");
+    expect(isServiceState("FL")).toBe(true);
+    expect(isServiceState("fl")).toBe(true);
+    for (const code of ["GA", "TX", "NY", "CA", ""]) expect(isServiceState(code)).toBe(false);
+  });
+
+  it("joins state names naturally", () => {
+    expect(formatList(["Florida"])).toBe("Florida");
+    expect(formatList(["Florida", "Georgia"])).toBe("Florida and Georgia");
+    expect(formatList(["Florida", "Georgia", "Texas"])).toBe("Florida, Georgia, and Texas");
   });
 
   it("returns no contact channels when none are configured", () => {

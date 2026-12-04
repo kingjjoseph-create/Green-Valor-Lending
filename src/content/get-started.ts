@@ -2,10 +2,12 @@
  * Get Started page copy (/get-started).
  *
  * Compliance notes (see COMPLIANCE_REVIEW.md): a preliminary lead intake, not
- * a loan application. No rates, approval promises, or timelines. Florida
- * properties only. Sensitive data and documents are collected only through
+ * a loan application. No rates, approval promises, or timelines. Only
+ * properties in licensed states (src/config/licensing.json). Sensitive data and documents are collected only through
  * the secure ARIVE borrower portal.
  */
+import { getServiceAreaText } from "@/lib/company";
+
 export const getStartedContent = {
   hero: {
     eyebrow: "Get started",
@@ -29,8 +31,8 @@ export const getStartedContent = {
         description: "Our team reviews your request and reaches out using your preferred contact method.",
       },
       {
-        title: "Florida properties",
-        description: "Green Valor Lending arranges mortgage loans for properties located in Florida.",
+        title: "Where we can help",
+        description: `Mortgage services are currently available for properties in ${getServiceAreaText()}, subject to licensing and program availability.`,
       },
     ],
     note: "This inquiry is not a loan application and does not affect your credit. Green Valor Lending is a mortgage broker; lending partners make all credit decisions.",

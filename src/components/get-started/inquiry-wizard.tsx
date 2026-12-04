@@ -24,14 +24,15 @@ import { Button } from "@/components/ui/button";
 import {
   CONTACT_METHODS,
   emptyInquiry,
-  FLORIDA_ONLY_MESSAGE,
   GOALS,
   INQUIRY_HONEYPOT,
   LIMITS,
   OCCUPANCY,
   parseAmount,
   PROPERTY_TYPES,
-  SERVICE_STATE,
+  DEFAULT_PROPERTY_STATE,
+  SERVICE_STATES,
+  UNSERVED_STATE_MESSAGE,
   STATES,
   STEPS,
   TIMELINES,
@@ -123,7 +124,7 @@ export function InquiryWizard({ applicationUrl }: Props) {
   const [step, setStep] = React.useState(0);
   const [values, setValues] = React.useState<InquiryValues>({
     ...emptyInquiry,
-    propertyState: SERVICE_STATE,
+    propertyState: DEFAULT_PROPERTY_STATE,
   });
   const [honeypot, setHoneypot] = React.useState("");
   const [errors, setErrors] = React.useState<InquiryErrors>({});
@@ -173,7 +174,7 @@ export function InquiryWizard({ applicationUrl }: Props) {
 
   const current = STEPS[step]!;
   const last = step === STEPS.length - 1;
-  const outOfState = values.propertyState !== "" && values.propertyState !== SERVICE_STATE;
+  const outOfState = values.propertyState !== "" && !SERVICE_STATES.includes(values.propertyState);
 
   function go(to: number) {
     moved.current = true;
@@ -421,14 +422,18 @@ export function InquiryWizard({ applicationUrl }: Props) {
               aria-required="true"
               aria-invalid={e.propertyState || outOfState ? true : undefined}
               aria-describedby={
-                outOfState ? "gs-florida-only" : describedBy("propertyState", false, e.propertyState)
+                outOfState ? "gs-unserved-state" : describedBy("propertyState", false, e.propertyState)
               }
               className={cn(control, "h-12 pr-10")}
             >
               <option value="">Select a state</option>
-              <option value="FL">Florida</option>
+              {STATES.filter(([c]) => SERVICE_STATES.includes(c)).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
               <optgroup label="Other states (not currently served)">
-                {STATES.filter(([c]) => c !== SERVICE_STATE).map(([code, name]) => (
+                {STATES.filter(([c]) => !SERVICE_STATES.includes(c)).map(([code, name]) => (
                   <option key={code} value={code}>
                     {name}
                   </option>
@@ -457,15 +462,15 @@ export function InquiryWizard({ applicationUrl }: Props) {
           </Field>
           {outOfState && (
             <div
-              id="gs-florida-only"
+              id="gs-unserved-state"
               role="alert"
               className="flex gap-3 rounded-lg border border-gv-gold/50 bg-gv-gold/[0.07] p-4 sm:col-span-2"
-              data-testid="florida-only"
+              data-testid="unserved-state"
             >
               <CircleAlert className="mt-0.5 size-5 shrink-0 text-gv-gold-deep" aria-hidden="true" />
               <p className="type-support text-gv-charcoal">
-                {FLORIDA_ONLY_MESSAGE} If you also have a Florida property in mind, choose Florida to
-                continue.
+                {UNSERVED_STATE_MESSAGE} If you also have a property in mind in a state we serve, choose that
+                state to continue.
               </p>
             </div>
           )}

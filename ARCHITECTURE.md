@@ -6,7 +6,7 @@
 2. **One source of truth for company facts.** Components never hard-code phone numbers, emails, NMLS IDs, URLs or brand lines. They read `src/config/company.ts` through helpers in `src/lib/company.ts`.
 3. **Never render missing data.** Unknown values are `null`. Helpers (`hasValue`, `getContactChannels`, `getSocialLinks`, `getNmlsLine`) return only what is configured, so a blank value hides the element rather than printing a placeholder. A unit test and the browser smoke test both fail if `undefined`, `null` or `NaN` reaches page text.
 4. **Static first.** Every route prerenders as static content (Cache Components is enabled; the footer year uses `"use cache"`).
-5. **Compliance is structural.** Broker/not-lender, Florida-only, no-commitment and Equal Housing statements render in the global footer from `src/content/disclosures.ts`. `features.publishRates` is hard-coded `false`.
+5. **Compliance is structural.** Broker/not-lender, licensed-state service area, no-commitment and Equal Housing statements render in the global footer from `src/content/disclosures.ts`. `features.publishRates` is hard-coded `false`.
 
 ## Directory layout
 

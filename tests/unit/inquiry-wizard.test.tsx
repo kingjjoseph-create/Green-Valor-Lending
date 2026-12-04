@@ -88,7 +88,7 @@ describe("InquiryWizard", () => {
     step1();
     next();
     expect(stepCount()).toBe("Step 2 of 4");
-    expect(screen.getByText("Enter a city, county, or area in Florida.")).toBeTruthy();
+    expect(screen.getByText("Enter the city, county, or area where the property is located.")).toBeTruthy();
     expect(screen.getByText("Select a property type.")).toBeTruthy();
     // Optional price stays optional.
     expect(screen.queryByText(/estimated price or value as a dollar amount/i)).toBeNull();
@@ -112,19 +112,19 @@ describe("InquiryWizard", () => {
     expect(el("timeline").value).toBe("exploring");
   });
 
-  it("defaults to Florida and explains the Florida-only restriction for other states", () => {
+  it("defaults to the only licensed state and explains licensing limits for other states", () => {
     render(<InquiryWizard />);
     step1();
     expect(el("propertyState").value).toBe("FL");
     change("propertyState", "GA");
-    expect(screen.getByTestId("florida-only").textContent).toMatch(/serves properties in Florida only/);
+    expect(screen.getByTestId("unserved-state").textContent).toMatch(/subject to licensing and availability/);
     change("location", "Atlanta");
     change("propertyType", "condo");
     change("occupancy", "primary");
     next();
     expect(stepCount()).toBe("Step 2 of 4");
     change("propertyState", "FL");
-    expect(screen.queryByTestId("florida-only")).toBeNull();
+    expect(screen.queryByTestId("unserved-state")).toBeNull();
     next();
     expect(stepCount()).toBe("Step 3 of 4");
   });

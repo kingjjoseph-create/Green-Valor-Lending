@@ -47,17 +47,53 @@ export function getSocialLinks(): { network: keyof SocialLinks; href: string }[]
     .map(([network, href]) => ({ network, href }));
 }
 
-/**
- * The NMLS line for footers and disclosures, or null while the ID is pending.
- * We never print "NMLS #Pending" or similar placeholders publicly.
- */
-export function getNmlsLine(): string | null {
+/** The company NMLS ID if it is a real numeric ID, else null. Never a placeholder such as "Pending". */
+export function getNmlsId(): string | null {
   const id = company.licensing.nmlsId;
-  return hasValue(id) ? `NMLS #${id}` : null;
+  return hasValue(id) && /^\d{1,12}$/.test(id.trim()) ? id.trim() : null;
+}
+
+/** "NMLS #2901122" for footers and disclosures, or null if no valid ID is configured. */
+export function getNmlsLine(): string | null {
+  const id = getNmlsId();
+  return id ? `NMLS #${id}` : null;
+}
+
+/** "Green Valor Lending LLC | NMLS #2901122" (legal name alone if no valid ID). */
+export function getCompanyIdentificationLine(): string {
+  const nmls = getNmlsLine();
+  return nmls ? `${company.legalName} | ${nmls}` : company.legalName;
+}
+
+/** The company's NMLS Consumer Access page if a verified one is configured, else the official search page. */
+export function getNmlsConsumerAccessUrl(): string {
+  return company.licensing.nmlsConsumerAccessProfileUrl ?? company.licensing.nmlsConsumerAccessUrl;
 }
 
 export function getServiceStateNames(): string[] {
   return company.licensedStates.map((s) => s.name);
+}
+
+/** USPS codes of the states where the company may arrange loans (from src/config/licensing.json). */
+export function getServiceStateCodes(): string[] {
+  return company.licensedStates.map((s) => s.code);
+}
+
+/** True when a property in this state can be served under the verified licensed-state list. */
+export function isServiceState(code: string): boolean {
+  return getServiceStateCodes().includes(code.trim().toUpperCase());
+}
+
+/** "Florida", "Florida and Georgia", "Florida, Georgia, and Texas". */
+export function formatList(items: readonly string[]): string {
+  if (items.length <= 1) return items.join("");
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
+/** Human-readable list of service states, e.g. "Florida". */
+export function getServiceAreaText(): string {
+  return formatList(getServiceStateNames());
 }
 
 export function getPublishedProducts() {

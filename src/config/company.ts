@@ -13,6 +13,7 @@
  */
 
 import { featureFlags } from "./features";
+import licensingRecord from "./licensing.json";
 
 /** Read an optional public env var; empty strings are treated as unset. */
 function env(value: string | undefined): string | null {
@@ -62,22 +63,28 @@ export type ProductCategory = {
 };
 
 export type LicensedState = {
-  code: "FL";
+  /** USPS state code, e.g. "FL". */
+  code: string;
   name: string;
-  /** State license number, once issued. */
+  /** State mortgage broker license number. Separate from the company NMLS ID; null until supplied. */
   licenseNumber: string | null;
   regulator: string;
 };
+
+/** Read a value from licensing.json, treating blanks as unset. */
+const fromRecord = (value: string | null | undefined) => env(value ?? undefined);
 
 export const company = {
   legalName: "Green Valor Lending LLC",
   displayName: "Green Valor Lending",
   description:
-    "Green Valor Lending is a veteran-owned wholesale mortgage brokerage serving Florida homebuyers and homeowners with residential and Non-QM mortgage options through wholesale lending partners.",
+    "Green Valor Lending is a veteran-owned wholesale mortgage brokerage helping homebuyers, homeowners, and real estate investors explore residential and Non-QM mortgage options through wholesale lending partners.",
   /** One-to-two sentence description for the footer and short blurbs. */
   shortDescription:
-    "A veteran-owned wholesale mortgage brokerage helping Florida borrowers compare residential and Non-QM loan options from wholesale lending partners.",
+    "A veteran-owned wholesale mortgage brokerage helping homebuyers, homeowners, and real estate investors compare residential and Non-QM loan options from wholesale lending partners.",
+  /** Business model. A broker only: never a direct, delegated or non-delegated correspondent lender. */
   businessType: "Wholesale Mortgage Brokerage",
+  veteranOwned: true,
   identity: "Veteran-Owned and Operated",
 
   /** Contact details: not yet provided by the business. */
@@ -90,9 +97,14 @@ export const company = {
   businessHours: env(process.env.NEXT_PUBLIC_BUSINESS_HOURS),
 
   licensing: {
-    /** Company NMLS ID. Status is "Pending" per the business; do not publish until issued. */
-    nmlsId: env(process.env.NEXT_PUBLIC_COMPANY_NMLS_ID),
-    nmlsStatus: "pending" as "pending" | "active",
+    /**
+     * Company NMLS ID, from src/config/licensing.json. Issuance of an NMLS ID
+     * is not a state license: state license status is tracked per state below
+     * and verified in compliance-approvals.json.
+     */
+    nmlsId: fromRecord(licensingRecord.nmlsId),
+    /** Company detail page on NMLS Consumer Access; null until copied from the live site. */
+    nmlsConsumerAccessProfileUrl: fromRecord(licensingRecord.nmlsConsumerAccessProfileUrl),
     nmlsConsumerAccessUrl: "https://www.nmlsconsumeraccess.org/",
     /**
      * Equal Housing Opportunity identification renders only once compliance
@@ -103,15 +115,16 @@ export const company = {
     entityRole: "mortgage-broker" as const,
   },
 
-  /** Florida is the only service state. Do not add states without authorization. */
-  licensedStates: [
-    {
-      code: "FL",
-      name: "Florida",
-      licenseNumber: env(process.env.NEXT_PUBLIC_FL_LICENSE_NUMBER),
-      regulator: "Florida Office of Financial Regulation",
-    },
-  ] as const satisfies readonly LicensedState[],
+  /**
+   * States where the company may arrange mortgage loans, from
+   * src/config/licensing.json (currently Florida only). Marketing copy, form
+   * eligibility and disclosures all read this list; add a state there only
+   * after its license is issued and verified.
+   */
+  licensedStates: licensingRecord.licensedStates.map((s): LicensedState => ({
+    ...s,
+    licenseNumber: fromRecord(s.licenseNumber),
+  })),
 
   urls: {
     /** Canonical site URL used for metadata, sitemap and Open Graph. */
@@ -143,7 +156,7 @@ export const company = {
       name: "Residential Loans",
       href: "/residential-loans",
       summary:
-        "Purchase and refinance options for Florida primary residences, second homes, and investment properties, placed with wholesale lending partners.",
+        "Purchase and refinance options for primary residences, second homes, and investment properties, placed with wholesale lending partners.",
       published: true,
     },
     {

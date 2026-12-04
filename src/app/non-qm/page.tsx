@@ -37,7 +37,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Non-QM Loans",
   description:
-    "Learn how Non-QM mortgages such as bank statement, DSCR, and 1099 programs work for Florida borrowers with self-employment, investment, or alternative income documentation.",
+    "Learn how Non-QM mortgages such as bank statement, DSCR, and 1099 programs work for borrowers with self-employment, investment, or alternative income documentation.",
   path: "/non-qm",
 });
 

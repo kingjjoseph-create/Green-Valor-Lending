@@ -14,7 +14,7 @@ const approvals = approvalsJson as Approvals;
 
 export const launchFacts = {
   nmlsId: company.licensing.nmlsId,
-  stateLicenseNumber: company.licensedStates[0].licenseNumber,
+  stateLicenseNumbers: company.licensedStates.map((s) => s.licenseNumber),
   phone: company.phone,
   email: company.email,
 };

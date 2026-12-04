@@ -47,7 +47,7 @@ import { cn } from "@/lib/utils";
 export const metadata = pageMetadata({
   title: "Careers",
   description:
-    "Explore a career with Green Valor Lending, a veteran-owned Florida mortgage brokerage. Opportunities for licensed loan officers and driven professionals exploring the mortgage industry.",
+    "Explore a career with Green Valor Lending, a veteran-owned wholesale mortgage brokerage. Opportunities for licensed loan officers and driven professionals exploring the mortgage industry.",
   path: "/careers",
 });
 

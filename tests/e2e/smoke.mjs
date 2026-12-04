@@ -105,7 +105,16 @@ for (const viewport of viewports) {
     const text = await page.locator("body").innerText();
     if (/\bundefined\b|\bnull\b|NaN|\[object Object\]/.test(text))
       fail(`${label}: placeholder value rendered`);
-    if (/NMLS\s*#/i.test(text)) fail(`${label}: NMLS number shown while none is configured`);
+    // Company NMLS ID: shown in the footer on every page; never a "pending" placeholder.
+    const ident = (await page.getByTestId("footer-identification").textContent())?.trim();
+    if (ident !== "Green Valor Lending LLC | NMLS #2901122")
+      fail(`${label}: footer identification is "${ident}"`);
+    if (/NMLS\s*#?\s*pending|NMLS ID (is )?pending|awaiting NMLS/i.test(text))
+      fail(`${label}: NMLS-pending wording`);
+    if ((text.match(/NMLS #(\d+)/g) ?? []).some((m) => m !== "NMLS #2901122"))
+      fail(`${label}: inconsistent NMLS number`);
+    if (/Florida[- ]only|Florida Mortgage Brokerage|nationwide|all 50 states/i.test(text))
+      fail(`${label}: state-exclusive or nationwide marketing wording`);
     if (/Equal Housing/i.test(text)) fail(`${label}: Equal Housing shown before approval`);
     // Publication guard: licensing is unverified, so every page carries the notice.
     if (!(await page.getByTestId("licensing-notice").isVisible())) fail(`${label}: licensing notice missing`);
@@ -573,8 +582,8 @@ for (const viewport of viewports) {
     const rows = await main
       .locator("[data-testid=contact-info] [data-row]")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-row")));
-    if (rows.join() !== "company,service")
-      fail(`${v}: contact rows ${rows.join()} (expected only company,service)`);
+    if (rows.join() !== "company,nmls,service")
+      fail(`${v}: contact rows ${rows.join()} (expected only company,nmls,service)`);
     if (await main.locator("[data-testid=contact-info] [data-row] > div > div:empty").count())
       fail(`${v}: blank contact row`);
     for (const [name, href] of [
@@ -628,7 +637,7 @@ for (const viewport of viewports) {
     await contactContext.close();
   }
 
-  // Get Started: wizard steps, Back keeps entries, Florida-only, numbers, no sensitive fields.
+  // Get Started: wizard steps, Back keeps entries, licensed-state eligibility, numbers, no sensitive fields.
   // (No submission here; tests/e2e/inquiry-submit.mjs covers delivery against a mock CRM.)
   {
     const v = viewport.name;
@@ -650,7 +659,15 @@ for (const viewport of viewports) {
     if ((await page.locator("#gs-propertyState").inputValue()) !== "FL")
       fail(`${v}: Florida not preselected`);
     await page.locator("#gs-propertyState").selectOption("CA");
-    if (!(await page.getByTestId("florida-only").isVisible())) fail(`${v}: Florida-only notice missing`);
+    const unserved = page.getByTestId("unserved-state");
+    if (!(await unserved.isVisible())) fail(`${v}: unserved-state notice missing`);
+    else if (!/subject to licensing and availability/.test((await unserved.textContent()) ?? ""))
+      fail(`${v}: unserved-state notice lacks the licensing explanation`);
+    // Only licensed states (Florida today) are offered outside the "not currently served" group.
+    const served = await page
+      .locator("#gs-propertyState > option:not([value=''])")
+      .evaluateAll((o) => o.map((x) => x.value));
+    if (served.join() !== "FL") fail(`${v}: served states are ${served.join()}`);
     await page.locator("#gs-location").fill("Orlando");
     await page.locator("#gs-propertyType").selectOption("multi-unit");
     await page.locator("#gs-occupancy").selectOption("investment");

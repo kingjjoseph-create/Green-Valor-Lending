@@ -9,8 +9,7 @@ import { DraftBanner } from "@/components/legal/legal-document";
 import { ExternalLink } from "@/components/legal/external-link";
 import { LegalDisclaimer } from "@/components/shared/legal-disclaimer";
 import { complianceApprovals, legalContentApproved, licenseVerified } from "@/lib/compliance";
-import { hasValue } from "@/lib/company";
-import { isNmlsId } from "@/lib/release-blockers.mjs";
+import { getNmlsConsumerAccessUrl, getNmlsId, getServiceAreaText, hasValue } from "@/lib/company";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({ title: c.title, description: c.description, path: "/licensing" });
@@ -19,32 +18,46 @@ const longDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 export default function LicensingPage() {
-  const florida = company.licensedStates[0];
-  const nmlsId = isNmlsId(company.licensing.nmlsId) ? company.licensing.nmlsId : null;
-  const licenseNumber = hasValue(florida.licenseNumber) ? florida.licenseNumber : null;
+  const nmlsId = getNmlsId();
   const verifiedOn = complianceApprovals.licenseVerification?.verifiedOn ?? null;
+  const consumerAccessUrl = getNmlsConsumerAccessUrl();
+  const status =
+    licenseVerified && verifiedOn ? `Active (verified ${longDate(verifiedOn)})` : c.unverifiedStatus;
+  /** Regulator links are known only for states with a verified regulator record. */
+  const regulatorLinks: Record<string, { name: string; website: string }> = { FL: floridaOfr };
 
   const rows: { label: string; value: React.ReactNode }[] = [
     { label: "Legal company name", value: company.legalName },
-    { label: "Florida mortgage broker license number", value: licenseNumber ?? c.notIssued },
+    { label: "Business type", value: company.businessType },
     { label: "Company NMLS ID", value: nmlsId ?? c.notIssued },
-    {
-      label: "Verified license status",
-      value:
-        licenseVerified && verifiedOn
-          ? `Active (verified ${longDate(verifiedOn)})`
-          : "Pending; not yet verified",
-    },
-    { label: "Licensed state(s)", value: licenseVerified ? florida.name : c.plannedState },
-    {
-      label: "Regulator",
-      value: <ExternalLink href={floridaOfr.website}>{floridaOfr.name}</ExternalLink>,
-    },
+    { label: "Licensed jurisdiction(s)", value: getServiceAreaText() },
+    ...company.licensedStates.flatMap((s) => {
+      const regulator = regulatorLinks[s.code];
+      return [
+        {
+          label: `${s.name} mortgage broker license number`,
+          value: hasValue(s.licenseNumber) ? s.licenseNumber : c.notOnFile,
+        },
+        { label: `${s.name} license status`, value: status },
+        {
+          label: `${s.name} regulator`,
+          value: regulator ? (
+            <ExternalLink href={regulator.website}>{regulator.name}</ExternalLink>
+          ) : (
+            s.regulator
+          ),
+        },
+      ];
+    }),
     {
       label: "NMLS Consumer Access",
       value: (
         <>
-          <ExternalLink href={nmlsConsumerAccessService.url}>nmlsconsumeraccess.org</ExternalLink>
+          <ExternalLink href={consumerAccessUrl}>
+            {consumerAccessUrl === nmlsConsumerAccessService.url
+              ? "nmlsconsumeraccess.org"
+              : "View our NMLS record"}
+          </ExternalLink>
           <span className="mt-1 block type-support text-muted-foreground">{c.consumerAccessHelp}</span>
         </>
       ),

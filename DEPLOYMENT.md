@@ -20,7 +20,7 @@ The four-step wizard posts to `/api/inquiry`. It is a preliminary lead intake, n
 | `NEXT_PUBLIC_BORROWER_APPLICATION_URL`   | Approved ARIVE borrower portal (https). Shown on the confirmation only when set and licensing is verified.                                                                                                               |
 
 - Server order: validate, spam checks (honeypot, minimum fill time, optional Turnstile), classify, deliver/notify, then answer. `{ ok: true }` means at least one channel accepted the inquiry; the confirmation is shown only then. If one channel fails and another succeeds, the failure is logged by channel name (no applicant data).
-- Florida only: any other state is rejected on the client and the server with an explanation.
+- Licensed states only (from `src/config/licensing.json`, currently Florida): any other state is rejected on the client and the server with an explanation.
 - Duplicate submissions within 10 minutes are acknowledged once, not delivered twice. Per-IP rate limit: 5 per 10 minutes per instance.
 
 ## Contact form (/contact)

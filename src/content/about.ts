@@ -18,16 +18,17 @@ export const aboutContent = {
 
   whoWeAre: {
     eyebrow: "Who we are",
-    title: "A Florida Mortgage Brokerage Built on Service.",
+    title: "A Mortgage Brokerage Built on Service.",
     paragraphs: [
-      "Green Valor Lending is a veteran-owned and operated mortgage brokerage serving borrowers across Florida. As a broker, we help borrowers explore financing options offered through wholesale lending partners. The lender underwrites, makes the credit decision, and funds the loan; our role is to guide, explain, and advocate for you along the way.",
+      "Green Valor Lending is a veteran-owned and operated mortgage brokerage helping individuals and families navigate their mortgage options. As a broker, we help borrowers explore financing options offered through wholesale lending partners. The lender underwrites, makes the credit decision, and funds the loan; our role is to guide, explain, and advocate for you along the way.",
       "We are building Green Valor Lending around the standards we believe borrowers and mortgage professionals deserve: honest guidance, clear communication, and a culture where people can grow.",
     ],
     focusLabel: "Where we focus",
     focus: [
       {
         title: "Residential mortgage solutions",
-        description: "Purchase and refinance options for Florida homes.",
+        description:
+          "Purchase and refinance options for primary residences, second homes, and investment properties.",
       },
       {
         title: "Non-QM financing",

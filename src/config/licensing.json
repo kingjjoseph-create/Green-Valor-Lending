@@ -1,0 +1,15 @@
+{
+  "_readme": "Single source of truth for company licensing identifiers. Never put a placeholder or guessed value here. To serve a new state, add it to licensedStates ONLY after its license is issued and verified, then record the verification in compliance-approvals.json. See COMPLIANCE_REVIEW.md.",
+  "nmlsId": "2901122",
+  "nmlsIdSource": "Provided by Green Valor management, 2026-12-04. Not yet independently checked on NMLS Consumer Access.",
+  "nmlsConsumerAccessProfileUrl": null,
+  "_nmlsConsumerAccessProfileUrlNote": "Set to the company's NMLS Consumer Access detail page only after copying it from the live site. Until then the site links the official search page.",
+  "licensedStates": [
+    {
+      "code": "FL",
+      "name": "Florida",
+      "licenseNumber": null,
+      "regulator": "Florida Office of Financial Regulation"
+    }
+  ]
+}

@@ -159,7 +159,7 @@ export const careersContent = {
           "Understand the skills that support success",
           "Learn what licensing involves before you commit",
         ],
-        note: "Taking loan applications or negotiating loan terms requires the applicable mortgage loan originator license and legal authorization, including NMLS registration and Florida licensing. Expressing interest does not guarantee employment, licensing sponsorship, or a training placement, and no one may perform loan origination activities before they are licensed.",
+        note: "Taking loan applications or negotiating loan terms requires the applicable mortgage loan originator license and legal authorization, including NMLS registration and licensing in each state where they originate loans. Expressing interest does not guarantee employment, licensing sponsorship, or a training placement, and no one may perform loan origination activities before they are licensed.",
         cta: { label: "I'm Exploring a Mortgage Career", href: pathwayHref("aspiring") },
       },
     ],

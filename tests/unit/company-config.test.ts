@@ -9,8 +9,31 @@ describe("company config", () => {
     expect(company.displayName).toBe("Green Valor Lending");
   });
 
-  it("serves Florida only", () => {
+  it("activates only Florida until another state license is verified", () => {
     expect(company.licensedStates.map((s) => s.code)).toEqual(["FL"]);
+  });
+
+  it("stores the company NMLS ID and the state license number as separate fields", () => {
+    expect(company.licensing.nmlsId).toBe("2901122");
+    expect(company.businessType).toBe("Wholesale Mortgage Brokerage");
+    expect(company.veteranOwned).toBe(true);
+    // The Florida license number is not on file yet and must never be filled with a guess or the NMLS ID.
+    expect(company.licensedStates[0]!.licenseNumber).toBeNull();
+  });
+
+  it("keeps state-exclusive wording out of the general company descriptions", () => {
+    for (const text of [
+      company.description,
+      company.shortDescription,
+      ...company.productCategories.map((p) => p.summary),
+    ])
+      expect(text).not.toMatch(/florida/i);
+  });
+
+  it("never claims nationwide or all-state service", () => {
+    const serialized = JSON.stringify({ company, disclosures }).toLowerCase();
+    for (const bad of ["nationwide", "all 50 states", "every state", "coast to coast"])
+      expect(serialized).not.toContain(bad);
   });
 
   it("publishes only the two approved product categories", () => {
@@ -66,5 +89,6 @@ describe("compliance language", () => {
   it("never describes Green Valor as the lender that funds or underwrites", () => {
     expect(copy).not.toMatch(/we (fund|underwrite|originate and fund)/);
     expect(disclosures.brokerStatement).toMatch(/not a mortgage lender/);
+    expect(copy).not.toMatch(/correspondent lender|direct lender|mortgage lender that/);
   });
 });

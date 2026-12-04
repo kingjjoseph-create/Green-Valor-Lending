@@ -7,12 +7,13 @@
  * credit reports, or full application data. Applications and documents go
  * through the secure ARIVE borrower portal.
  */
+import { getServiceAreaText, getServiceStateCodes } from "@/lib/company";
 
 export const GOALS = [
   {
     value: "purchase",
     label: "Purchase a Home",
-    description: "Buy a primary residence or second home in Florida.",
+    description: "Buy a primary residence or second home.",
   },
   {
     value: "refinance",
@@ -63,7 +64,7 @@ export const CONTACT_METHODS = [
   { value: "phone", label: "Phone call" },
 ] as const;
 
-/** All U.S. states and DC. Only Florida is an active service state. */
+/** All U.S. states and DC. Which ones are served comes from the licensed-state list (src/config/licensing.json). */
 export const STATES = [
   ["AL", "Alabama"],
   ["AK", "Alaska"],
@@ -121,9 +122,14 @@ export const STATES = [
 /** Hidden honeypot field name: people never see or fill it. */
 export const INQUIRY_HONEYPOT = "company_name";
 
-export const SERVICE_STATE = "FL";
-export const FLORIDA_ONLY_MESSAGE =
-  "Green Valor Lending currently serves properties in Florida only, so we aren't able to help with a property in this state.";
+/** States where inquiries are accepted: exactly the verified licensed states, never a hardcoded list. */
+export const SERVICE_STATES: readonly string[] = getServiceStateCodes();
+
+/** Pre-selected property state in the wizard: the only served state, or none when there are several. */
+export const DEFAULT_PROPERTY_STATE = SERVICE_STATES.length === 1 ? SERVICE_STATES[0]! : "";
+
+/** Shown when the property is in a state where the company is not licensed. */
+export const UNSERVED_STATE_MESSAGE = `Mortgage services are subject to licensing and availability. Green Valor Lending is not currently able to arrange a loan for a property in this state. We currently serve properties in ${getServiceAreaText()}.`;
 
 type Values<T extends readonly { value: string }[]> = T[number]["value"];
 export type Goal = Values<typeof GOALS>;
@@ -196,7 +202,8 @@ export const STEPS: { id: string; title: string; fields: InquiryField[] }[] = [
 
 export type MortgageInquiry = {
   goal: Goal;
-  propertyState: typeof SERVICE_STATE;
+  /** A served (licensed) state code; validation rejects every other state. */
+  propertyState: string;
   location: string;
   propertyType: Values<typeof PROPERTY_TYPES>;
   occupancy: Values<typeof OCCUPANCY>;
@@ -298,10 +305,10 @@ function collect(input: Record<string, unknown>) {
   const state = clean(input.propertyState).toUpperCase();
   if (!state) errors.propertyState = "Select the state where the property is located.";
   else if (!STATES.some(([c]) => c === state)) errors.propertyState = "Select a state from the list.";
-  else if (state !== SERVICE_STATE) errors.propertyState = FLORIDA_ONLY_MESSAGE;
+  else if (!SERVICE_STATES.includes(state)) errors.propertyState = UNSERVED_STATE_MESSAGE;
 
   const location = clean(input.location);
-  if (!location) errors.location = "Enter a city, county, or area in Florida.";
+  if (!location) errors.location = "Enter the city, county, or area where the property is located.";
   else if (location.length > LIMITS.location) errors.location = `Use ${LIMITS.location} characters or fewer.`;
 
   if (!oneOf(PROPERTY_TYPES, input.propertyType)) errors.propertyType = "Select a property type.";
@@ -354,7 +361,7 @@ function collect(input: Record<string, unknown>) {
 
   const data = {
     goal: input.goal,
-    propertyState: SERVICE_STATE,
+    propertyState: state,
     location,
     propertyType: input.propertyType,
     occupancy: input.occupancy,

@@ -1,8 +1,9 @@
 /**
- * DRAFT Terms of Use for legal review. Keep the broker role, Florida-only
- * service area, and "no commitment to lend / no guaranteed approval" terms in
+ * DRAFT Terms of Use for legal review. Keep the broker role, licensed-state
+ * service area (src/config/licensing.json), and "no commitment to lend / no guaranteed approval" terms in
  * line with src/content/disclosures.ts.
  */
+import { getServiceAreaText } from "@/lib/company";
 import type { LegalPageContent } from "./types";
 
 export const termsContent: LegalPageContent = {
@@ -23,7 +24,7 @@ export const termsContent: LegalPageContent = {
       id: "about",
       heading: "Who we are",
       body: [
-        "Green Valor Lending LLC is a mortgage broker, not a mortgage lender. We do not underwrite, approve, or fund loans. Loans are placed with and funded by third-party wholesale lending partners. We arrange mortgage loans only for properties located in Florida.",
+        `Green Valor Lending LLC is a mortgage broker, not a mortgage lender. We do not underwrite, approve, or fund loans. Loans are placed with and funded by third-party wholesale lending partners. We arrange mortgage loans only for properties located in ${getServiceAreaText()}.`,
         "Our current licensing status is shown on our [Licensing page](/licensing).",
       ],
     },
