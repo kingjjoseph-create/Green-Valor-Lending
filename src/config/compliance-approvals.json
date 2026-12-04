@@ -1,10 +1,10 @@
 {
   "_readme": "Launch sign-offs. An item counts as approved only when approved is true AND reviewer and date (YYYY-MM-DD) are filled in. Record the reviewer's name and role, never credentials. See COMPLIANCE_REVIEW.md.",
   "licenseVerification": {
-    "status": "pending",
-    "verifiedOn": null,
-    "reviewer": null,
-    "_note": "State license verification. The company NMLS ID (2901122) was issued, but an NMLS ID is not a state license. Set status to \"active\" only after confirming, on NMLS Consumer Access and each licensed state's regulator license search (Florida OFR), that every state license in src/config/licensing.json is active, and its license number is recorded there."
+    "status": "active",
+    "verifiedOn": "2026-12-03",
+    "reviewer": "Rudjeri, Green Valor Lending management (attested the company is verified and approved; Florida license MBR8803, NMLS #2901122)",
+    "_note": "Recorded from management's written confirmation in the project thread on 2026-12-03. Not independently checked on NMLS Consumer Access or the Florida OFR license search from the build environment. Re-check both records and update this entry if anything changes; add each new state's license here before enabling it in src/config/licensing.json."
   },
   "legalContent": { "approved": false, "reviewer": null, "date": null },
   "privacyPractices": { "approved": false, "reviewer": null, "date": null },

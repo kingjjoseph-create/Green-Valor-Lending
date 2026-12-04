@@ -6,8 +6,9 @@
 
 - Green Valor Lending LLC is a **mortgage broker**. It is **not** a direct lender, mortgage bank, or delegated/non-delegated correspondent. It does not underwrite, approve, or fund loans.
 - **Licensed states come from one list.** `src/config/licensing.json` → `licensedStates` contains only Florida. Marketing copy no longer stresses "Florida only" (business request, 2026-12-04), but every eligibility statement, the inquiry form and the service-area disclosure read this list, so the site never offers service in another state. Add a state only after its license is issued and verified. The site never claims nationwide or all-state service (test-enforced).
-- **Company NMLS ID: 2901122** (provided by management on 2026-12-04; not yet independently checked on NMLS Consumer Access, which this build environment cannot reach). It is shown as "Green Valor Lending LLC | NMLS #2901122" in the footer, the site-wide licensing notice, the Contact page and the Licensing page.
-- **State license: not yet verified.** An NMLS ID is not a state license. The Florida mortgage broker license number is not on file, so the Licensing page shows "Not yet on file; being verified" and the status "Not yet verified". No license number is invented, and the NMLS ID is never reused as one (test-enforced).
+- **Company NMLS ID: 2901122. Florida mortgage broker license: MBR8803.** Both were supplied by management, and on 2026-12-03 management confirmed in writing that the company is verified and approved. `licenseVerification` in `compliance-approvals.json` is recorded as `active` on that attestation. Neither record was independently checked on NMLS Consumer Access or the Florida OFR license search, because the build environment cannot reach those sites; a person should confirm both before launch.
+- **Licensing gates now open:** the site-wide "licensing in progress" notice is gone, the Licensing page shows "Active (verified December 3, 2026)", and the secure application (ARIVE) button will appear on the Get Started confirmation as soon as `NEXT_PUBLIC_BORROWER_APPLICATION_URL` is set.
+- **Still gated by counsel sign-offs:** search indexing (noindex stays on), public-launch builds, and the legal pages' draft banners stay as they are until the six counsel approvals are recorded.
 - **No rates.** `features.publishRates` is hard-coded `false`.
 - **No approval promises, testimonials, statistics, staff, history, or lender names** are published.
 
@@ -15,17 +16,17 @@
 
 The rules live in `src/lib/release-blockers.mjs` and read `src/config/compliance-approvals.json`, `src/config/licensing.json` and the contact environment variables. Run `npm run launch:check` to list what remains (it exits 1 while anything is open).
 
-| Blocker (from the business's list)                     | Cleared when                                                                                                                      |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Mortgage licensing status remains unverified           | `licenseVerification.status` is `"active"` with `verifiedOn` and `reviewer`, plus the NMLS ID and every state license number      |
-| Required company identification cannot be displayed    | `nmlsId` (numeric; **done: 2901122**) and each state's `licenseNumber` (**open: Florida**) are set in `src/config/licensing.json` |
-| Verified company contact details are missing           | `NEXT_PUBLIC_COMPANY_PHONE` and/or `NEXT_PUBLIC_COMPANY_EMAIL` are set                                                            |
-| Placeholder legal content remains                      | `legalContent` approved (reviewer + date)                                                                                         |
-| Privacy practices differ from the posted policy        | `privacyPractices` approved                                                                                                       |
-| Form consent handling is incomplete                    | `formConsent` approved                                                                                                            |
-| Advertised loan products are not confirmed             | `loanProducts` approved                                                                                                           |
-| Required disclosures have not been approved            | `disclosures` approved                                                                                                            |
-| Mortgage advertising review (table below) not complete | `advertisingReview` approved                                                                                                      |
+| Blocker (from the business's list)                     | Cleared when                                                                                                                              |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Mortgage licensing status remains unverified           | `licenseVerification.status` is `"active"` with `verifiedOn` and `reviewer`, plus the NMLS ID and every state license number              |
+| Required company identification cannot be displayed    | `nmlsId` (numeric; **done: 2901122**) and each state's `licenseNumber` (**done: Florida MBR8803**) are set in `src/config/licensing.json` |
+| Verified company contact details are missing           | `NEXT_PUBLIC_COMPANY_PHONE` and/or `NEXT_PUBLIC_COMPANY_EMAIL` are set                                                                    |
+| Placeholder legal content remains                      | `legalContent` approved (reviewer + date)                                                                                                 |
+| Privacy practices differ from the posted policy        | `privacyPractices` approved                                                                                                               |
+| Form consent handling is incomplete                    | `formConsent` approved                                                                                                                    |
+| Advertised loan products are not confirmed             | `loanProducts` approved                                                                                                                   |
+| Required disclosures have not been approved            | `disclosures` approved                                                                                                                    |
+| Mortgage advertising review (table below) not complete | `advertisingReview` approved                                                                                                              |
 
 An approval counts only with `approved: true`, a named reviewer, and a `YYYY-MM-DD` date. Nothing is pre-approved in the repository (test-enforced).
 

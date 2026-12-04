@@ -95,6 +95,10 @@ The wizard (`components/get-started/inquiry-wizard.tsx`) has a progress indicato
 
 **Done:** Company NMLS ID 2901122 is now set centrally in `src/config/licensing.json` (with the licensed-state list, initially Florida, and each state's license number). Footer, site-wide notice, Contact and Licensing show "Green Valor Lending LLC | NMLS #2901122". Marketing copy, page metadata and Open Graph descriptions no longer stress "Florida only"; eligibility statements, the service-area disclosure and the Get Started validation read the licensed-state list, so a new state is enabled by adding it there after its license is verified. The Florida license number is still not on file and state licensing is still unverified, so the publication guard stays on.
 
+## Licensing recorded as verified (2026-12-03)
+
+**Done:** Florida license MBR8803 recorded in `src/config/licensing.json`, and `licenseVerification` set to active on management's confirmation. The licensing notice is removed and the Licensing page shows the verified status. Indexing and public-launch builds still wait on counsel sign-offs.
+
 ## Needed from Green Valor
 
 - Optional: SVG versions of the logos for the sharpest rendering
@@ -104,7 +108,6 @@ The wizard (`components/get-started/inquiry-wizard.tsx`) has a progress indicato
 - Contact delivery: a CRM webhook URL, or Resend plus the general (and optional mortgage) inbox; optionally Turnstile keys
 - Business hours, and whether the office address may be published
 - Phone, email, recruiting email, office address (if publishing one)
-- Florida mortgage broker license number, and confirmation that the Florida license is active (record it in `src/config/licensing.json` and `src/config/compliance-approvals.json`). The company NMLS ID (2901122) is in place.
 - The company's NMLS Consumer Access profile URL, copied from the live site, if you want the site to link to it directly
 - Counsel sign-off on each row of the COMPLIANCE_REVIEW.md table, and a decision on whether inquiry forms may run before licensing
 - Borrower application URL, scheduling URL, CRM choice

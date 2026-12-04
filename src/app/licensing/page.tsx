@@ -89,7 +89,7 @@ export default function LicensingPage() {
             )}
             <div>
               <h2 className="type-card-title">{licenseVerified ? c.verified.heading : c.pending.heading}</h2>
-              {!licenseVerified && <p className="mt-2 type-body">{c.pending.body}</p>}
+              <p className="mt-2 type-body">{licenseVerified ? c.verified.body : c.pending.body}</p>
             </div>
           </div>
 

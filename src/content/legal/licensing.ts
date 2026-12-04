@@ -5,7 +5,7 @@
  * invented NMLS detail page, and never treat the NMLS ID as a state license.
  */
 import { company } from "@/config/company";
-import { getCompanyIdentificationLine } from "@/lib/company";
+import { getCompanyIdentificationLine, getServiceAreaText } from "@/lib/company";
 
 export const licensingContent = {
   eyebrow: "Legal",
@@ -17,6 +17,7 @@ export const licensingContent = {
   },
   verified: {
     heading: "Licensing status: verified",
+    body: `${company.legalName} is a licensed mortgage broker in ${getServiceAreaText()}. You can confirm our NMLS ID and each state license on NMLS Consumer Access and with the state regulator listed below.`,
   },
   notIssued: "Not yet issued",
   notOnFile: "Not yet on file; being verified",
