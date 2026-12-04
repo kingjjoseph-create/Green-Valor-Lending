@@ -52,7 +52,8 @@ const topicIcons = {
 const loIcons = [GraduationCap, Megaphone, TrendingUp, Users];
 
 export default function HomePage() {
-  const { whoWeAre, solutions, why, process, education, loanOfficers, finalCta } = homeContent;
+  const { whoWeAre, solutions, calculatorShortcut, why, process, education, loanOfficers, finalCta } =
+    homeContent;
 
   return (
     <>
@@ -121,6 +122,28 @@ export default function HomePage() {
             />
           ))}
         </div>
+        {company.features.calculators && (
+          <div
+            className="surface-inverse mt-8 flex flex-col gap-6 rounded-2xl p-6 sm:p-8 md:flex-row md:items-center md:justify-between lg:mt-10 lg:px-10"
+            data-testid="home-calculator-shortcut"
+          >
+            <div className="flex items-start gap-5">
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-xl bg-white/10 text-gv-gold-bright">
+                <Calculator className="size-7" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="type-eyebrow">{calculatorShortcut.eyebrow}</p>
+                <h3 className="mt-2 font-serif text-2xl font-semibold text-white sm:text-3xl">
+                  {calculatorShortcut.title}
+                </h3>
+                <p className="mt-2 max-w-2xl type-support text-white/80">{calculatorShortcut.description}</p>
+              </div>
+            </div>
+            <CTAButton href={calculatorShortcut.cta.href} className="shrink-0 self-start md:self-center">
+              {calculatorShortcut.cta.label}
+            </CTAButton>
+          </div>
+        )}
         <LegalDisclaimer label="Program availability" className="mx-auto mt-10 max-w-4xl text-center">
           <p>{solutions.disclaimer}</p>
         </LegalDisclaimer>

@@ -37,6 +37,15 @@ export const homeContent = {
     link: { label: "Learn more about us", href: "/about" },
   },
 
+  /** Shortcut to the payment calculator on /resources, shown under the solution cards. */
+  calculatorShortcut: {
+    eyebrow: "Mortgage payment calculator",
+    title: "Estimate Your Monthly Payment.",
+    description:
+      "Enter your own numbers to estimate principal and interest, taxes, insurance, HOA dues, and mortgage insurance. Estimates only; not a quote or an offer of credit.",
+    cta: { label: "Open the Calculator", href: "/resources#calculator" },
+  },
+
   solutions: {
     eyebrow: "Our mortgage solutions",
     title: "Mortgage Solutions Designed Around You.",
