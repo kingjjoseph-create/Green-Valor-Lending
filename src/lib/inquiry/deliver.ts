@@ -2,25 +2,22 @@
  * Server-side delivery of Get Started mortgage inquiries (borrower leads).
  * Never import from client components: reads server-only secrets.
  *
- * Channels (configure one or both; see .env.example and DEPLOYMENT.md):
- *  - CRM / webhook: INQUIRY_WEBHOOK_URL, optionally signed with
- *    INQUIRY_WEBHOOK_SECRET (X-Green-Valor-Signature: sha256=<HMAC of body>).
- *  - Email notification via Resend: RESEND_API_KEY + INQUIRY_EMAIL_FROM
- *    (falls back to CONTACT_EMAIL_FROM), sent to INQUIRY_EMAIL_TO (falls back
+ * Channels (configure one or more; see .env.example and docs/BACKEND.md):
+ *  - Email via Microsoft 365 (MS365_* settings, preferred) or Resend
+ *    (RESEND_API_KEY + INQUIRY_EMAIL_FROM, falling back to CONTACT_EMAIL_FROM),
+ *    sent to INQUIRY_EMAIL_TO (falls back
  *    to CONTACT_MORTGAGE_EMAIL_TO, CONTACT_EMAIL_TO, then the company email in src/config/contact.json).
+ *  - Signed webhook: INQUIRY_WEBHOOK_URL, optionally signed with
+ *    INQUIRY_WEBHOOK_SECRET (X-Green-Valor-Signature: sha256=<HMAC of body>).
  *
  * Applicant details are never logged.
  */
 import { company } from "@/config/company";
 import { buildSmsConsentRecord } from "@/lib/forms/sms-consent";
-import {
-  envValue as val,
-  postWebhook,
-  renderRows,
-  runChannels,
-  sendResendEmail,
-  type Fetch,
-} from "@/lib/forms/delivery";
+import { envValue as val, postWebhook, renderRows, type Fetch } from "@/lib/forms/delivery";
+import { emailChannels, emailChannelsConfigured, readMicrosoft365 } from "@/lib/integrations/notify";
+import type { Microsoft365ConfigResult } from "@/lib/integrations/microsoft365";
+import type { Channel } from "@/lib/submissions/process";
 import {
   CONTACT_METHODS,
   GOALS,
@@ -39,6 +36,7 @@ export type InquiryDeliveryConfig = {
   resendApiKey: string | null;
   emailFrom: string | null;
   emailTo: string | null;
+  microsoft365: Microsoft365ConfigResult;
 };
 
 export function readInquiryConfig(env: NodeJS.ProcessEnv = process.env): InquiryDeliveryConfig {
@@ -52,11 +50,18 @@ export function readInquiryConfig(env: NodeJS.ProcessEnv = process.env): Inquiry
       val(env.CONTACT_MORTGAGE_EMAIL_TO) ??
       val(env.CONTACT_EMAIL_TO) ??
       company.email,
+    microsoft365: readMicrosoft365(env),
   };
 }
 
-export const inquiryEmailConfigured = (c: InquiryDeliveryConfig) =>
-  Boolean(c.resendApiKey && c.emailFrom && c.emailTo);
+const emailConfig = (c: InquiryDeliveryConfig) => ({
+  microsoft365: c.microsoft365,
+  resendApiKey: c.resendApiKey,
+  resendFrom: c.emailFrom,
+  to: c.emailTo,
+});
+
+export const inquiryEmailConfigured = (c: InquiryDeliveryConfig) => emailChannelsConfigured(emailConfig(c));
 export const isInquiryDeliveryConfigured = (c: InquiryDeliveryConfig) =>
   Boolean(c.webhookUrl) || inquiryEmailConfigured(c);
 
@@ -91,10 +96,15 @@ export function classifyInquiry(i: MortgageInquiry) {
   };
 }
 
-export function buildInquiryRecord(i: MortgageInquiry, submittedAt = new Date()) {
+export function buildInquiryRecord(
+  i: MortgageInquiry,
+  submittedAt = new Date(),
+  reference: string | null = null,
+) {
   const classification = classifyInquiry(i);
   return {
     type: "mortgage_inquiry" as const,
+    reference,
     category: "borrower_lead" as const,
     source: "website:/get-started",
     submittedAt: submittedAt.toISOString(),
@@ -131,12 +141,43 @@ const usd = (n: number | null) =>
     ? "Not provided"
     : n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
+const PRODUCT_LABEL: Record<ReturnType<typeof classifyInquiry>["productInterest"], string> = {
+  residential: "Residential mortgage",
+  "non-qm": "Non-QM mortgage",
+  "residential-or-non-qm": "Residential or Non-QM (investment property)",
+  undetermined: "Not specified",
+};
+const TRANSACTION_LABEL = {
+  purchase: "Purchase",
+  refinance: "Refinance",
+  unspecified: "Not specified",
+} as const;
+
+/**
+ * Borrower lead notification. The summary rows come first (the fields the
+ * business asked for), then the general details the visitor chose to share.
+ * No sensitive financial records are ever collected by this form.
+ */
 export function renderInquiryEmail(r: InquiryRecord) {
   const { text, html } = renderRows(
     "New Get Started mortgage inquiry",
     `${r.classification.goalLabel}. Follow-up: ${r.classification.followUp}. This is a preliminary inquiry, not a loan application.`,
     [
-      ["Goal", r.classification.goalLabel],
+      ["Submission reference", r.reference ?? "Not assigned"],
+      ["Inquiry timestamp", r.submittedAt],
+      ["Applicant name", r.contact.fullName],
+      ["Contact email", r.contact.email],
+      ["Contact phone", r.contact.phone],
+      [
+        "General mortgage interest",
+        `${PRODUCT_LABEL[r.classification.productInterest]} (${r.classification.goalLabel})`,
+      ],
+      ["Purchase or refinance", TRANSACTION_LABEL[r.classification.transaction]],
+      [
+        "SMS consent",
+        r.smsConsent.granted ? `Yes, opted in (wording version ${r.smsConsent.consentVersion})` : "No",
+      ],
+      ["Preferred contact", r.contact.preferredContactMethod],
       ["Property", `${r.property.location}, ${stateName(r.property.state)}`],
       ["Property type", r.property.type],
       ["Occupancy", r.property.occupancy],
@@ -144,47 +185,32 @@ export function renderInquiryEmail(r: InquiryRecord) {
       ["Approximate financing", usd(r.financing.approximateAmount)],
       ["Timeline", r.financing.timeline],
       ["Financing notes", r.financing.notes ?? "None"],
-      ["Full name", r.contact.fullName],
-      ["Email", r.contact.email],
-      ["Phone", r.contact.phone],
-      [
-        "Text message consent",
-        r.smsConsent.granted ? `Yes (wording version ${r.smsConsent.consentVersion})` : "No",
-      ],
-      ["Preferred contact", r.contact.preferredContactMethod],
       ["Message", r.contact.message ?? "None"],
     ],
     r.submittedAt,
   );
-  return { subject: `Mortgage inquiry: ${r.classification.goalLabel} (${r.contact.fullName})`, text, html };
+  return {
+    subject: `[Mortgage inquiry] ${r.classification.goalLabel}: ${r.contact.fullName}${r.reference ? ` (${r.reference})` : ""}`,
+    text,
+    html,
+  };
 }
 
-export async function deliverInquiry(
+/** Delivery channels for one mortgage inquiry: email (Microsoft 365 or Resend) and the signed webhook. */
+export function inquiryChannels(
   record: InquiryRecord,
   config: InquiryDeliveryConfig = readInquiryConfig(),
   f: Fetch = fetch,
-) {
-  const jobs: { name: string; run: () => Promise<void> }[] = [];
-  if (config.webhookUrl)
-    jobs.push({ name: "crm", run: () => postWebhook(config.webhookUrl!, record, config.webhookSecret, f) });
-  if (inquiryEmailConfigured(config)) {
-    const { subject, text, html } = renderInquiryEmail(record);
-    jobs.push({
-      name: "email",
-      run: () =>
-        sendResendEmail(
-          {
-            apiKey: config.resendApiKey!,
-            from: config.emailFrom!,
-            to: config.emailTo!,
-            replyTo: record.contact.email,
-            subject,
-            text,
-            html,
-          },
-          f,
-        ),
+): Channel[] {
+  const channels: Channel[] = [];
+  if (config.webhookUrl) {
+    const url = config.webhookUrl;
+    channels.push({
+      name: "webhook",
+      kind: "webhook",
+      run: () => postWebhook(url, record, config.webhookSecret, f),
     });
   }
-  return runChannels("inquiry", jobs);
+  channels.push(...emailChannels(emailConfig(config), renderInquiryEmail(record), record.contact.email, f));
+  return channels;
 }

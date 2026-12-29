@@ -25,6 +25,7 @@ import { SectionContainer } from "@/components/layout/section-container";
 import { ComparisonTable } from "@/components/loans/comparison-table";
 import { ProgramCard } from "@/components/loans/program-card";
 import { CTAButton } from "@/components/shared/cta-button";
+import { SecureApplicationButton } from "@/components/shared/secure-application-link";
 import { CTASection } from "@/components/shared/cta-section";
 import { FAQAccordion } from "@/components/shared/faq-accordion";
 import { IconListItem } from "@/components/shared/icon-list-item";
@@ -57,7 +58,12 @@ export default function NonQmPage() {
         eyebrow={hero.eyebrow}
         title={hero.title}
         description={hero.description}
-        actions={<CTAButton href={hero.cta.href}>{hero.cta.label}</CTAButton>}
+        actions={
+          <>
+            <CTAButton href={hero.cta.href}>{hero.cta.label}</CTAButton>
+            <SecureApplicationButton label="Apply Securely" />
+          </>
+        }
       />
 
       {/* 1. What is Non-QM? (no entrance animation: may sit at the fold) */}

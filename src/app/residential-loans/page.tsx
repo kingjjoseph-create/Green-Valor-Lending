@@ -25,6 +25,7 @@ import { ProgramCard } from "@/components/loans/program-card";
 import { PurposeCard } from "@/components/loans/purpose-card";
 import { RoleComparison } from "@/components/loans/role-comparison";
 import { CTAButton } from "@/components/shared/cta-button";
+import { SecureApplicationButton } from "@/components/shared/secure-application-link";
 import { CTASection } from "@/components/shared/cta-section";
 import { FAQAccordion } from "@/components/shared/faq-accordion";
 import { IconListItem } from "@/components/shared/icon-list-item";
@@ -55,7 +56,12 @@ export default function ResidentialLoansPage() {
         description={hero.description}
         image={images.residentialHero}
         imageOverlay
-        actions={<CTAButton href={hero.cta.href}>{hero.cta.label}</CTAButton>}
+        actions={
+          <>
+            <CTAButton href={hero.cta.href}>{hero.cta.label}</CTAButton>
+            <SecureApplicationButton label="Apply Securely" />
+          </>
+        }
       />
 
       {/* 1. Residential financing: broker vs. lender */}

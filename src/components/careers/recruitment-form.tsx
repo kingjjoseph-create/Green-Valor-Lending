@@ -3,6 +3,11 @@
 import * as React from "react";
 import { SmsConsentField } from "@/components/forms/sms-consent-field";
 import Link from "next/link";
+import {
+  referenceFrom,
+  SubmissionReference,
+  useIdempotencyKey,
+} from "@/components/forms/submission-reference";
 import { CircleAlert, CircleCheck } from "lucide-react";
 
 import { company } from "@/config/company";
@@ -119,6 +124,8 @@ export function RecruitmentForm({ requestedPathway }: { requestedPathway?: strin
   const [status, setStatus] = React.useState<FormStatusState>("idle");
   const [submitError, setSubmitError] = React.useState<SubmitError | null>(null);
   const [submittedName, setSubmittedName] = React.useState<string | null>(null);
+  const [reference, setReference] = React.useState<string | null>(null);
+  const getIdempotencyKey = useIdempotencyKey();
   const summaryRef = React.useRef<HTMLDivElement>(null);
   const successRef = React.useRef<HTMLHeadingElement>(null);
 
@@ -163,17 +170,19 @@ export function RecruitmentForm({ requestedPathway }: { requestedPathway?: strin
     try {
       const res = await fetch("/api/recruitment", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": getIdempotencyKey() },
         body: JSON.stringify(values),
       });
       const body = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         errors?: RecruitmentErrors;
         error?: string;
+        reference?: unknown;
       };
 
       if (res.ok && body.ok === true) {
         setStatus("success");
+        setReference(referenceFrom(body));
         setSubmittedName(check.data.fullName.split(" ")[0] ?? check.data.fullName);
         return;
       }
@@ -205,6 +214,7 @@ export function RecruitmentForm({ requestedPathway }: { requestedPathway?: strin
           A member of our team will review your information and reach out using your preferred contact method.
           Submitting an inquiry does not guarantee an interview or employment.
         </p>
+        <SubmissionReference reference={reference} />
       </div>
     );
   }

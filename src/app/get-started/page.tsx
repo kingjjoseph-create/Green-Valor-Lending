@@ -1,12 +1,12 @@
 import { Clock, MapPinned, MessagesSquare, ShieldCheck } from "lucide-react";
 
-import { company } from "@/config/company";
 import { getStartedContent } from "@/content/get-started";
 import { InquiryWizard } from "@/components/get-started/inquiry-wizard";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionContainer } from "@/components/layout/section-container";
 import { IconListItem } from "@/components/shared/icon-list-item";
-import { licenseVerified } from "@/lib/compliance";
+import { getApplicationUrl } from "@/lib/application-portal";
+import { SecureApplicationLink } from "@/components/shared/secure-application-link";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -17,19 +17,6 @@ export const metadata = pageMetadata({
 });
 
 const asideIcons = [Clock, ShieldCheck, MessagesSquare, MapPinned];
-
-/**
- * Only an https portal URL is linked (ARIVE borrower portal), and only once
- * licensing is verified: no mortgage applications are taken before then.
- */
-function approvedApplicationUrl(url: string | null): string | null {
-  if (!url || !licenseVerified) return null;
-  try {
-    return new URL(url).protocol === "https:" ? url : null;
-  } catch {
-    return null;
-  }
-}
 
 export default function GetStartedPage() {
   const { hero, aside } = getStartedContent;
@@ -44,7 +31,7 @@ export default function GetStartedPage() {
       <SectionContainer aria-label="Mortgage inquiry" reveal={false}>
         <div className="grid gap-10 lg:grid-cols-[1.75fr_1fr] lg:gap-14">
           <div className="min-w-0">
-            <InquiryWizard applicationUrl={approvedApplicationUrl(company.urls.borrowerApplication)} />
+            <InquiryWizard applicationUrl={getApplicationUrl()} />
           </div>
           <aside aria-labelledby="gs-aside" className="lg:sticky lg:top-28 lg:self-start">
             <div className="rounded-2xl border border-border bg-surface-alt p-6 sm:p-8">
@@ -64,6 +51,11 @@ export default function GetStartedPage() {
               <p className="mt-8 border-t border-border pt-6 type-legal text-muted-foreground">
                 {aside.note}
               </p>
+              <SecureApplicationLink
+                lead="Already working with a Green Valor loan officer?"
+                label="Continue to Mortgage Application"
+                className="mt-6"
+              />
             </div>
           </aside>
         </div>

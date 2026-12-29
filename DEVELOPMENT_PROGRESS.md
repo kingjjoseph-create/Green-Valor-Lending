@@ -99,6 +99,10 @@ The wizard (`components/get-started/inquiry-wizard.tsx`) has a progress indicato
 
 **Done:** Florida license MBR8803 recorded in `src/config/licensing.json`, and `licenseVerification` set to active on management's confirmation. The licensing notice is removed and the Licensing page shows the verified status. Indexing and public-launch builds still wait on counsel sign-offs.
 
+## Phase 4: production backend and integrations (2026-12-29)
+
+Microsoft 365 Graph email (client credentials, scoped Mail.Send), submission references and status records, idempotency, optional Redis store, CRM-ready interface (no CRM), ARIVE CTAs behind config, `/api/health`, security headers, alerts. Details: docs/BACKEND.md and docs/MICROSOFT_365_SETUP.md. Live Microsoft 365 and ARIVE tests wait on credentials and the URL.
+
 ## Needed from Green Valor
 
 - Optional: SVG versions of the logos for the sharpest rendering

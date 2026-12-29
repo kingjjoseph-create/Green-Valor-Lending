@@ -133,17 +133,8 @@ export const company = {
   urls: {
     /** Canonical site URL used for metadata, sitemap and Open Graph. */
     site: env(process.env.NEXT_PUBLIC_SITE_URL),
-    /** Secure third-party borrower application (e.g. LOS/POS portal). */
-    borrowerApplication: env(process.env.NEXT_PUBLIC_BORROWER_APPLICATION_URL),
     /** Consultation scheduling link (e.g. Calendly). */
     scheduling: env(process.env.NEXT_PUBLIC_SCHEDULING_URL),
-  },
-
-  crm: {
-    /** Which CRM receives leads. Server-side credentials live in non-public env vars. */
-    provider: env(process.env.NEXT_PUBLIC_CRM_PROVIDER),
-    /** Public form/embed identifier if the CRM uses one. Not a secret. */
-    formId: env(process.env.NEXT_PUBLIC_CRM_FORM_ID),
   },
 
   social: {

@@ -142,7 +142,10 @@ describe("POST /api/contact", () => {
     fetchMock.mockResolvedValue(new Response("ok"));
     const res = await post({ ...validContact, reason: "non-qm" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+    });
     const record = JSON.parse(fetchMock.mock.calls[0]![1]!.body as string);
     expect(record).toMatchObject({
       type: "contact_inquiry",
@@ -173,7 +176,9 @@ describe("POST /api/contact", () => {
     expect(sentTo()).toEqual(["loans@greenvalor.test", "hello@greenvalor.test", "hello@greenvalor.test"]);
     const payload = JSON.parse(fetchMock.mock.calls[0]![1]!.body as string);
     expect(payload.reply_to).toBe("pat@example.com");
-    expect(payload.subject).toBe("Website inquiry: Residential Mortgage Inquiry from Pat Rivera");
+    expect(payload.subject).toMatch(
+      /^\[Website contact\] Residential Mortgage Inquiry from Pat Rivera \(GVL-\d{8}-[0-9A-Z]{8}\)$/,
+    );
   });
 
   it("sends mortgage inquiries to the general inbox when no mortgage inbox is set, falling back to the company email", async () => {
@@ -198,10 +203,13 @@ describe("POST /api/contact", () => {
   it("acknowledges a duplicate submission without delivering it twice", async () => {
     useWebhook();
     fetchMock.mockResolvedValue(new Response("ok"));
-    expect(await (await post(validContact)).json()).toEqual({ ok: true });
+    expect(await (await post(validContact)).json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+    });
     expect(
       await (await post({ ...validContact, message: `  ${validContact.message.toUpperCase()} ` })).json(),
-    ).toEqual({ ok: true, duplicate: true });
+    ).toEqual({ ok: true, reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/), duplicate: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     // A different message is delivered normally.
     await post({ ...validContact, message: "A second, different question about refinancing." });
@@ -214,7 +222,10 @@ describe("POST /api/contact", () => {
       .mockResolvedValueOnce(new Response("down", { status: 500 }))
       .mockResolvedValue(new Response("ok"));
     expect((await post(validContact)).status).toBe(502);
-    expect(await (await post(validContact)).json()).toEqual({ ok: true });
+    expect(await (await post(validContact)).json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

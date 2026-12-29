@@ -98,7 +98,10 @@ describe("POST /api/inquiry", () => {
     crm();
     fetchMock.mockResolvedValue(new Response("ok"));
     const res = await post({ ...valid, goal });
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+    });
     const r = record();
     expect(r).toMatchObject({
       type: "mortgage_inquiry",
@@ -141,7 +144,9 @@ describe("POST /api/inquiry", () => {
     const payload = record();
     expect(payload.to).toEqual(["loans@greenvalor.test"]);
     expect(payload.reply_to).toBe("morgan@example.com");
-    expect(payload.subject).toBe("Mortgage inquiry: Purchase a Home (Morgan Lee)");
+    expect(payload.subject).toMatch(
+      /^\[Mortgage inquiry\] Purchase a Home: Morgan Lee \(GVL-\d{8}-[0-9A-Z]{8}\)$/,
+    );
     vi.stubEnv("INQUIRY_EMAIL_TO", "intake@greenvalor.test");
     await post({ ...valid, email: "second@example.com" });
     expect(record(1).to).toEqual(["intake@greenvalor.test"]);
@@ -174,8 +179,15 @@ describe("POST /api/inquiry", () => {
     crm();
     fetchMock.mockResolvedValueOnce(new Response("", { status: 500 })).mockResolvedValue(new Response("ok"));
     expect((await post(valid)).status).toBe(502);
-    expect(await (await post(valid)).json()).toEqual({ ok: true });
-    expect(await (await post(valid)).json()).toEqual({ ok: true, duplicate: true });
+    expect(await (await post(valid)).json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+    });
+    expect(await (await post(valid)).json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+      duplicate: true,
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

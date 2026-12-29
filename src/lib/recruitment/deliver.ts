@@ -2,26 +2,22 @@
  * Server-side delivery of recruitment inquiries. Never import from client
  * components: this module reads server-only secrets.
  *
- * Channels (configure one or both; see .env.example and DEPLOYMENT.md):
- *  - Webhook / CRM: RECRUITMENT_WEBHOOK_URL (HTTPS in production), optionally
+ * Channels (configure one or more; see .env.example and docs/BACKEND.md):
+ *  - Email via Microsoft 365 (MS365_* settings, preferred) or Resend
+ *    (RESEND_API_KEY + RECRUITMENT_EMAIL_FROM), sent to RECRUITMENT_EMAIL_TO (falls back to NEXT_PUBLIC_RECRUITING_EMAIL, then the company email).
+ *  - Webhook: RECRUITMENT_WEBHOOK_URL (HTTPS in production), optionally
  *    signed with RECRUITMENT_WEBHOOK_SECRET (HMAC-SHA256 of the raw body in the
  *    X-Green-Valor-Signature header).
- *  - Email via Resend: RESEND_API_KEY + RECRUITMENT_EMAIL_FROM, sent to
- *    RECRUITMENT_EMAIL_TO (falls back to NEXT_PUBLIC_RECRUITING_EMAIL, then the company email).
  *
  * Applicant data is never logged. Recruitment inquiries are labeled
  * "recruitment_inquiry" and are never sent to borrower-lead destinations.
  */
 import { company } from "@/config/company";
 import { buildSmsConsentRecord } from "@/lib/forms/sms-consent";
-import {
-  envValue as val,
-  postWebhook,
-  renderRows,
-  runChannels,
-  sendResendEmail,
-  type Fetch,
-} from "@/lib/forms/delivery";
+import { envValue as val, postWebhook, renderRows, type Fetch } from "@/lib/forms/delivery";
+import { emailChannels, emailChannelsConfigured, readMicrosoft365 } from "@/lib/integrations/notify";
+import type { Microsoft365ConfigResult } from "@/lib/integrations/microsoft365";
+import type { Channel } from "@/lib/submissions/process";
 
 import {
   CONTACT_METHODS,
@@ -38,6 +34,7 @@ export type DeliveryConfig = {
   resendApiKey: string | null;
   emailFrom: string | null;
   emailTo: string | null;
+  microsoft365: Microsoft365ConfigResult;
 };
 
 export function readDeliveryConfig(env: NodeJS.ProcessEnv = process.env): DeliveryConfig {
@@ -47,11 +44,19 @@ export function readDeliveryConfig(env: NodeJS.ProcessEnv = process.env): Delive
     resendApiKey: val(env.RESEND_API_KEY),
     emailFrom: val(env.RECRUITMENT_EMAIL_FROM),
     emailTo: val(env.RECRUITMENT_EMAIL_TO) ?? val(env.NEXT_PUBLIC_RECRUITING_EMAIL) ?? company.email,
+    microsoft365: readMicrosoft365(env),
   };
 }
 
+const emailConfig = (c: DeliveryConfig) => ({
+  microsoft365: c.microsoft365,
+  resendApiKey: c.resendApiKey,
+  resendFrom: c.emailFrom,
+  to: c.emailTo,
+});
+
 export function emailConfigured(c: DeliveryConfig) {
-  return Boolean(c.resendApiKey && c.emailFrom && c.emailTo);
+  return emailChannelsConfigured(emailConfig(c));
 }
 
 export function isDeliveryConfigured(c: DeliveryConfig) {
@@ -59,9 +64,14 @@ export function isDeliveryConfigured(c: DeliveryConfig) {
 }
 
 /** The record sent to the recruiting workflow. Separate from any borrower lead schema. */
-export function buildRecruitmentRecord(inquiry: RecruitmentInquiry, submittedAt = new Date()) {
+export function buildRecruitmentRecord(
+  inquiry: RecruitmentInquiry,
+  submittedAt = new Date(),
+  reference: string | null = null,
+) {
   return {
     type: "recruitment_inquiry" as const,
+    reference,
     category: "careers" as const,
     source: "website:/careers",
     submittedAt: submittedAt.toISOString(),
@@ -88,6 +98,7 @@ export type RecruitmentRecord = ReturnType<typeof buildRecruitmentRecord>;
 export function renderEmail(record: RecruitmentRecord) {
   const a = record.applicant;
   const rows: [string, string][] = [
+    ["Submission reference", record.reference ?? "Not assigned"],
     ["Full name", a.fullName],
     ["Email", a.email],
     ["Phone", a.phone],
@@ -102,48 +113,36 @@ export function renderEmail(record: RecruitmentRecord) {
     ["NMLS ID", a.nmlsId ?? "Not provided"],
     ["Career pathway", a.careerPathway],
     ["Preferred contact", a.preferredContactMethod],
-    ["Why Green Valor Lending?", a.whyGreenValor],
+    ["Applicant message (why Green Valor Lending?)", a.whyGreenValor],
   ];
   const { text, html } = renderRows(
     "New recruitment inquiry",
-    "Careers inquiry from the website. Not a borrower lead.",
+    "RECRUITMENT: careers inquiry from the website. This is NOT a mortgage borrower lead.",
     rows,
     record.submittedAt,
   );
-  return { subject: `Recruitment inquiry: ${a.fullName} (${a.careerPathway})`, text, html };
+  return {
+    subject: `[Recruitment] ${a.careerPathway}: ${a.fullName}${record.reference ? ` (${record.reference})` : ""}`,
+    text,
+    html,
+  };
 }
 
-async function sendWebhook(record: RecruitmentRecord, c: DeliveryConfig, f: Fetch) {
-  await postWebhook(c.webhookUrl!, record, c.webhookSecret, f);
-}
-
-async function sendEmail(record: RecruitmentRecord, c: DeliveryConfig, f: Fetch) {
-  const { subject, text, html } = renderEmail(record);
-  await sendResendEmail(
-    {
-      apiKey: c.resendApiKey!,
-      from: c.emailFrom!,
-      to: c.emailTo!,
-      replyTo: record.applicant.email,
-      subject,
-      text,
-      html,
-    },
-    f,
-  );
-}
-
-export type DeliveryResult = { delivered: boolean; channels: { name: string; ok: boolean }[] };
-
-/** Deliver to every configured channel. Succeeds when at least one channel accepted the record. */
-export async function deliverRecruitment(
+/** Delivery channels for one recruitment inquiry. Never shares borrower-lead destinations. */
+export function recruitmentChannels(
   record: RecruitmentRecord,
   config: DeliveryConfig = readDeliveryConfig(),
   f: Fetch = fetch,
-): Promise<DeliveryResult> {
-  const jobs: { name: string; run: () => Promise<void> }[] = [];
-  if (config.webhookUrl) jobs.push({ name: "webhook", run: () => sendWebhook(record, config, f) });
-  if (emailConfigured(config)) jobs.push({ name: "email", run: () => sendEmail(record, config, f) });
-
-  return runChannels("recruitment", jobs);
+): Channel[] {
+  const channels: Channel[] = [];
+  if (config.webhookUrl) {
+    const url = config.webhookUrl;
+    channels.push({
+      name: "webhook",
+      kind: "webhook",
+      run: () => postWebhook(url, record, config.webhookSecret, f),
+    });
+  }
+  channels.push(...emailChannels(emailConfig(config), renderEmail(record), record.applicant.email, f));
+  return channels;
 }

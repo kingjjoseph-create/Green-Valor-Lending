@@ -7,6 +7,7 @@ import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/layout/page-hero";
 import { SectionContainer } from "@/components/layout/section-container";
 import { CTAButton } from "@/components/shared/cta-button";
+import { SecureApplicationButton } from "@/components/shared/secure-application-link";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { formatAddress, formatPhone, getNmlsLine, hasValue, phoneHref } from "@/lib/company";
 import { pageMetadata } from "@/lib/metadata";
@@ -147,9 +148,12 @@ export default function ContactPage() {
               </h2>
               <p className="mt-4 type-lead text-muted-foreground">{borrowerCta.description}</p>
             </div>
-            <CTAButton href={borrowerCta.cta.href} variant="accent" className="relative self-start">
-              {borrowerCta.cta.label}
-            </CTAButton>
+            <div className="relative flex flex-wrap gap-3">
+              <CTAButton href={borrowerCta.cta.href} variant="accent">
+                {borrowerCta.cta.label}
+              </CTAButton>
+              <SecureApplicationButton label="Start Secure Application" variant="outlineInverse" />
+            </div>
           </div>
           <div className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-card p-7 sm:p-8">
             <div>

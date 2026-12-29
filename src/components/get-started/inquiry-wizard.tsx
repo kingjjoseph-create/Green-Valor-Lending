@@ -4,6 +4,11 @@ import * as React from "react";
 import { SmsConsentField } from "@/components/forms/sms-consent-field";
 import Link from "next/link";
 import {
+  referenceFrom,
+  SubmissionReference,
+  useIdempotencyKey,
+} from "@/components/forms/submission-reference";
+import {
   ArrowLeft,
   ArrowRight,
   Building2,
@@ -132,6 +137,8 @@ export function InquiryWizard({ applicationUrl }: Props) {
   const [busy, setBusy] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<React.ReactNode>(null);
   const [accepted, setAccepted] = React.useState(false);
+  const [reference, setReference] = React.useState<string | null>(null);
+  const getIdempotencyKey = useIdempotencyKey();
   const [token, setToken] = React.useState("");
   const [dirty, setDirty] = React.useState(false);
   const startedAt = React.useRef<number | null>(null);
@@ -224,7 +231,7 @@ export function InquiryWizard({ applicationUrl }: Props) {
     try {
       const res = await fetch("/api/inquiry", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": getIdempotencyKey() },
         body: JSON.stringify({
           ...values,
           [INQUIRY_HONEYPOT]: honeypot,
@@ -237,8 +244,10 @@ export function InquiryWizard({ applicationUrl }: Props) {
         ok?: boolean;
         error?: string;
         errors?: InquiryErrors;
+        reference?: unknown;
       };
       if (res.ok && body.ok === true) {
+        setReference(referenceFrom(body));
         setAccepted(true);
         return;
       }
@@ -282,6 +291,7 @@ export function InquiryWizard({ applicationUrl }: Props) {
           Inquiry received
         </h2>
         <p className="mt-3 type-body text-gv-charcoal">{SUCCESS_MESSAGE}</p>
+        <SubmissionReference reference={reference} />
         {applicationUrl && (
           <div className="mt-8 rounded-xl border border-border bg-surface-alt p-6" data-testid="arive-cta">
             <p className="font-serif text-xl font-semibold text-heading">
@@ -296,7 +306,7 @@ export function InquiryWizard({ applicationUrl }: Props) {
               rel="noopener noreferrer"
               className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-md bg-gv-gold px-6 py-3 font-semibold text-gv-charcoal transition-colors hover:bg-gv-gold/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              Start Your Secure Mortgage Application
+              Continue to Mortgage Application
               <ExternalLink className="size-4" aria-hidden="true" />
               <span className="sr-only">(opens in a new tab)</span>
             </a>

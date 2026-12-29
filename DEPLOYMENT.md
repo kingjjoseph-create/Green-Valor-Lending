@@ -8,6 +8,13 @@
 4. Keep `NEXT_PUBLIC_ALLOW_INDEXING=false` on Preview and on Production until launch sign-off. While any release blocker remains, a build with it set to `true` (or with `LAUNCH_CHECK=strict`) fails on purpose and lists the blockers.
 5. Deploy. Every pull request gets a Preview deployment.
 
+## Backend and integrations (Phase 4)
+
+- Email notifications: Microsoft 365 through Microsoft Graph. Setup: [docs/MICROSOFT_365_SETUP.md](docs/MICROSOFT_365_SETUP.md). Resend is only a fallback when Microsoft 365 isn't configured.
+- References, status records, idempotency, logs, alerts, `/api/health` and the integration test plan: [docs/BACKEND.md](docs/BACKEND.md).
+- ARIVE: set `NEXT_PUBLIC_ARIVE_APPLICATION_URL` (https). Application buttons appear on Home, Residential, Non-QM, Get Started and Contact only when it is set and licensing is verified. `NEXT_PUBLIC_ARIVE_PORTAL_ENABLED=false` hides them.
+- Optional: `SUBMISSION_STORE_REST_URL`/`_TOKEN` (Upstash Redis), `OPS_ALERT_WEBHOOK_URL`. `CRM_ENABLED` stays `false`.
+
 ## Get Started inquiries (/get-started)
 
 The four-step wizard posts to `/api/inquiry`. It is a preliminary lead intake, not a loan application.
@@ -16,12 +23,12 @@ The four-step wizard posts to `/api/inquiry`. It is a preliminary lead intake, n
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `INQUIRY_WEBHOOK_URL`                    | CRM endpoint. Receives a JSON `mortgage_inquiry` record (`category: "borrower_lead"`) with `classification` (goal, product interest, transaction, occupancy, follow-up priority), `property`, `financing` and `contact`. |
 | `INQUIRY_WEBHOOK_SECRET`                 | Optional HMAC signature, same format as the other webhooks.                                                                                                                                                              |
-| `INQUIRY_EMAIL_FROM`, `INQUIRY_EMAIL_TO` | Email notification through Resend (`RESEND_API_KEY`). Fall back to the contact settings.                                                                                                                                 |
+| `INQUIRY_EMAIL_FROM`, `INQUIRY_EMAIL_TO` | Email notification through Microsoft 365 (or Resend). Fall back to the contact settings.                                                                                                                                 |
 | `NEXT_PUBLIC_BORROWER_APPLICATION_URL`   | Approved ARIVE borrower portal (https). Shown on the confirmation only when set and licensing is verified.                                                                                                               |
 
 - Server order: validate, spam checks (honeypot, minimum fill time, optional Turnstile), classify, deliver/notify, then answer. `{ ok: true }` means at least one channel accepted the inquiry; the confirmation is shown only then. If one channel fails and another succeeds, the failure is logged by channel name (no applicant data).
 - Licensed states only (from `src/config/licensing.json`, currently Florida): any other state is rejected on the client and the server with an explanation.
-- Duplicate submissions within 10 minutes are acknowledged once, not delivered twice. Per-IP rate limit: 5 per 10 minutes per instance.
+- Each submission gets a reference shown on the confirmation. Repeats (same Idempotency-Key within 24 hours, or same content within 10 minutes) are acknowledged once, not delivered twice. Per-IP rate limit: 5 per 10 minutes per instance.
 
 ## Contact form (/contact)
 
@@ -75,6 +82,7 @@ Text messages go through GReminders (appointment reminders, confirmations, sched
 - [ ] Licensing verified on NMLS Consumer Access and the Florida OFR license search, and recorded in `src/config/compliance-approvals.json`
 - [ ] `npm run launch:check` reports no release blockers (run it with the Production environment variables)
 - [ ] No `data-placeholder` elements remain
+- [ ] Microsoft 365 set up and docs/BACKEND.md section 5 tests 1–6 passed
 - [ ] Get Started delivery configured, a test inquiry received, and the ARIVE link verified
 - [ ] Contact delivery configured and a test message received in the right inbox
 - [ ] Recruitment delivery configured and a test inquiry received end to end
@@ -97,4 +105,4 @@ The old legal URLs `/privacy`, `/terms` and `/complaints` permanently redirect t
 ## Notes
 
 - `NEXT_PUBLIC_*` values are inlined at build time; redeploy after changing them.
-- Secrets (e.g. `CRM_API_KEY`) must never use the `NEXT_PUBLIC_` prefix.
+- Secrets (e.g. `MS365_CLIENT_SECRET`) must never use the `NEXT_PUBLIC_` prefix.

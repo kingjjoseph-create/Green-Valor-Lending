@@ -2,25 +2,21 @@
  * Server-side delivery of general contact inquiries. Never import from client
  * components: this module reads server-only secrets.
  *
- * Channels (configure one or both; see .env.example and DEPLOYMENT.md):
- *  - CRM / webhook: CONTACT_WEBHOOK_URL, optionally signed with
- *    CONTACT_WEBHOOK_SECRET (X-Green-Valor-Signature: sha256=<HMAC of body>).
- *  - Email via Resend: RESEND_API_KEY + CONTACT_EMAIL_FROM, sent to
- *    CONTACT_EMAIL_TO (falls back to the company email in src/config/contact.json). Mortgage
+ * Channels (configure one or more; see .env.example and docs/BACKEND.md):
+ *  - Email via Microsoft 365 (MS365_* settings, preferred) or Resend
+ *    (RESEND_API_KEY + CONTACT_EMAIL_FROM), sent to CONTACT_EMAIL_TO (falls back to the company email in src/config/contact.json). Mortgage
  *    inquiries go to CONTACT_MORTGAGE_EMAIL_TO when it is set.
+ *  - Signed webhook: CONTACT_WEBHOOK_URL, optionally signed with
+ *    CONTACT_WEBHOOK_SECRET (X-Green-Valor-Signature: sha256=<HMAC of body>).
  *
  * Message contents are never logged.
  */
 import { company } from "@/config/company";
 import { buildSmsConsentRecord } from "@/lib/forms/sms-consent";
-import {
-  envValue as val,
-  postWebhook,
-  renderRows,
-  runChannels,
-  sendResendEmail,
-  type Fetch,
-} from "@/lib/forms/delivery";
+import { envValue as val, postWebhook, renderRows, type Fetch } from "@/lib/forms/delivery";
+import { emailChannels, emailChannelsConfigured, readMicrosoft365 } from "@/lib/integrations/notify";
+import type { Microsoft365ConfigResult } from "@/lib/integrations/microsoft365";
+import type { Channel } from "@/lib/submissions/process";
 import { reasonLabel, type ContactInquiry, type ContactRoutedReason } from "./schema";
 
 export type ContactDeliveryConfig = {
@@ -30,6 +26,7 @@ export type ContactDeliveryConfig = {
   emailFrom: string | null;
   generalTo: string | null;
   mortgageTo: string | null;
+  microsoft365: Microsoft365ConfigResult;
 };
 
 export function readContactConfig(env: NodeJS.ProcessEnv = process.env): ContactDeliveryConfig {
@@ -40,6 +37,7 @@ export function readContactConfig(env: NodeJS.ProcessEnv = process.env): Contact
     emailFrom: val(env.CONTACT_EMAIL_FROM),
     generalTo: val(env.CONTACT_EMAIL_TO) ?? company.email,
     mortgageTo: val(env.CONTACT_MORTGAGE_EMAIL_TO),
+    microsoft365: readMicrosoft365(env),
   };
 }
 
@@ -60,18 +58,32 @@ export function emailRecipient(reason: ContactRoutedReason, c: ContactDeliveryCo
   return (MORTGAGE_REASONS.includes(reason) ? (c.mortgageTo ?? c.generalTo) : c.generalTo) ?? null;
 }
 
+function emailConfig(c: ContactDeliveryConfig, reason: ContactRoutedReason) {
+  return {
+    microsoft365: c.microsoft365,
+    resendApiKey: c.resendApiKey,
+    resendFrom: c.emailFrom,
+    to: emailRecipient(reason, c),
+  };
+}
+
 export function contactEmailConfigured(c: ContactDeliveryConfig) {
-  return Boolean(c.resendApiKey && c.emailFrom && c.generalTo);
+  return emailChannelsConfigured(emailConfig(c, "general"));
 }
 
 export function isContactDeliveryConfigured(c: ContactDeliveryConfig) {
   return Boolean(c.webhookUrl) || contactEmailConfigured(c);
 }
 
-export function buildContactRecord(inquiry: ContactInquiry, submittedAt = new Date()) {
+export function buildContactRecord(
+  inquiry: ContactInquiry,
+  submittedAt = new Date(),
+  reference: string | null = null,
+) {
   const { category, leadType, product } = classify(inquiry.reason);
   return {
     type: "contact_inquiry" as const,
+    reference,
     category,
     source: "website:/contact",
     submittedAt: submittedAt.toISOString(),
@@ -97,7 +109,8 @@ export function renderContactEmail(record: ContactRecord) {
       ? `Mortgage inquiry (${record.crm.reason}). This is not a loan application.`
       : `General inquiry (${record.crm.reason}).`,
     [
-      ["Reason", record.crm.reason],
+      ["Submission reference", record.reference ?? "Not assigned"],
+      ["Inquiry type", record.crm.reason],
       ["Full name", c.fullName],
       ["Email", c.email],
       ["Phone", c.phone],
@@ -109,40 +122,31 @@ export function renderContactEmail(record: ContactRecord) {
     ],
     record.submittedAt,
   );
-  return { subject: `Website inquiry: ${record.crm.reason} from ${c.fullName}`, text, html };
+  return {
+    subject: `[Website contact] ${record.crm.reason} from ${c.fullName}${record.reference ? ` (${record.reference})` : ""}`,
+    text,
+    html,
+  };
 }
 
-export async function deliverContact(
+/** Delivery channels for one contact inquiry: email (Microsoft 365 or Resend) and the signed webhook. */
+export function contactChannels(
   record: ContactRecord,
   reason: ContactRoutedReason,
   config: ContactDeliveryConfig = readContactConfig(),
   f: Fetch = fetch,
-) {
-  const jobs: { name: string; run: () => Promise<void> }[] = [];
-  if (config.webhookUrl)
-    jobs.push({
+): Channel[] {
+  const channels: Channel[] = [];
+  if (config.webhookUrl) {
+    const url = config.webhookUrl;
+    channels.push({
       name: "webhook",
-      run: () => postWebhook(config.webhookUrl!, record, config.webhookSecret, f),
-    });
-  const to = emailRecipient(reason, config);
-  if (contactEmailConfigured(config) && to) {
-    const { subject, text, html } = renderContactEmail(record);
-    jobs.push({
-      name: "email",
-      run: () =>
-        sendResendEmail(
-          {
-            apiKey: config.resendApiKey!,
-            from: config.emailFrom!,
-            to,
-            replyTo: record.contact.email,
-            subject,
-            text,
-            html,
-          },
-          f,
-        ),
+      kind: "webhook",
+      run: () => postWebhook(url, record, config.webhookSecret, f),
     });
   }
-  return runChannels("contact", jobs);
+  channels.push(
+    ...emailChannels(emailConfig(config, reason), renderContactEmail(record), record.contact.email, f),
+  );
+  return channels;
 }

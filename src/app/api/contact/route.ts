@@ -6,12 +6,17 @@
  */
 import {
   buildContactRecord,
-  deliverContact,
+  classify,
+  contactChannels,
   isContactDeliveryConfigured,
   readContactConfig,
 } from "@/lib/contact/deliver";
+import { SMS_CONSENT_VERSION } from "@/lib/forms/sms-consent";
+import { processSubmission } from "@/lib/submissions/process";
+import { idempotencyKeyOf, submissionResponse } from "@/lib/submissions/route-helpers";
 import { CAREER_REASON, CONTACT_HONEYPOT, validateContact } from "@/lib/contact/schema";
-import { fillTimeOk, fingerprint, isDuplicate, rememberDelivered, verifyTurnstile } from "@/lib/contact/spam";
+import { fillTimeOk, fingerprint, verifyTurnstile } from "@/lib/contact/spam";
+import { reasonLabel } from "@/lib/contact/schema";
 import { contactRateLimit } from "@/lib/contact/rate-limit";
 import { clientIp, json, readJsonBody } from "@/lib/forms/request";
 import { envValue } from "@/lib/forms/delivery";
@@ -42,12 +47,29 @@ export async function POST(request: Request) {
   const config = readContactConfig();
   if (!isContactDeliveryConfigured(config)) return json({ ok: false, error: "not_configured" }, 503);
 
-  // A repeat of a message we already delivered: acknowledge without sending it twice.
-  const key = fingerprint(result.data);
-  if (isDuplicate(key)) return json({ ok: true, duplicate: true }, 200);
-
-  const delivery = await deliverContact(buildContactRecord(result.data), result.data.reason, config);
-  if (!delivery.delivered) return json({ ok: false, error: "delivery_failed" }, 502);
-  rememberDelivered(key);
-  return json({ ok: true }, 200);
+  // Duplicate suppression, reference, delivery, status and alerts.
+  const data = result.data;
+  const { category } = classify(data.reason);
+  const outcome = await processSubmission({
+    category,
+    sourcePage: "/contact",
+    idempotencyKey: idempotencyKeyOf(request, input),
+    fingerprint: fingerprint(data),
+    smsConsent: data.smsConsent === true,
+    channels: (reference, submittedAt) =>
+      contactChannels(buildContactRecord(data, submittedAt, reference), data.reason, config),
+    crmLead: (reference, submittedAt) => ({
+      reference,
+      category,
+      sourcePage: "/contact",
+      createdAt: submittedAt.toISOString(),
+      contact: { fullName: data.fullName, email: data.email, phone: data.phone },
+      interest: reasonLabel(data.reason),
+      smsConsent: {
+        granted: data.smsConsent === true,
+        consentVersion: data.smsConsent === true ? SMS_CONSENT_VERSION : null,
+      },
+    }),
+  });
+  return submissionResponse(outcome);
 }
