@@ -294,8 +294,11 @@ describe("InquiryWizard SMS consent", () => {
     expect(body.consent).toBe(true);
   });
 
-  it("shows no SMS box while the SMS program is off", () => {
-    render(<InquiryWizard />);
+  it("shows no SMS box while the SMS program is switched off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SMS_PROGRAM_ENABLED", "false");
+    vi.resetModules();
+    const { InquiryWizard: Wizard } = await import("@/components/get-started/inquiry-wizard");
+    render(<Wizard />);
     completeAll();
     expect(el("smsConsent")).toBeNull();
     expect(screen.queryByTestId("sms-consent")).toBeNull();

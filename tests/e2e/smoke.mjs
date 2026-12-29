@@ -35,17 +35,14 @@ const routes = [
   "/licensing",
   "/privacy-policy",
   "/terms-of-use",
+  "/sms-terms",
   "/accessibility",
   "/consumer-complaints",
   ...(STYLEGUIDE ? ["/styleguide"] : []),
 ];
-const LEGAL_ROUTES = [
-  "/licensing",
-  "/privacy-policy",
-  "/terms-of-use",
-  "/accessibility",
-  "/consumer-complaints",
-];
+// Legal pages that still show the draft banner. /privacy-policy and /sms-terms
+// were published without it on 2026-12-29 at management's request.
+const LEGAL_ROUTES = ["/licensing", "/terms-of-use", "/accessibility", "/consumer-complaints"];
 const navTitles = [
   "Home",
   "Residential Loans",
@@ -61,9 +58,10 @@ const footerLinks = [
   "Careers",
   "Resources",
   "Contact",
-  "Licensing",
   "Privacy Policy",
   "Terms of Use",
+  "SMS Terms & Conditions",
+  "Licensing & Disclosures",
   "Accessibility",
   "Consumer Complaints",
   "NMLS Consumer Access",

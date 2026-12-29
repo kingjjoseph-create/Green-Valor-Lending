@@ -41,8 +41,8 @@ export function SmsConsentField({ id, kind, checked, onChange, disabled, classNa
             Privacy Policy
           </Link>{" "}
           and{" "}
-          <Link href="/terms-of-use#sms" className="font-semibold text-gv-green underline underline-offset-2">
-            text message terms
+          <Link href="/sms-terms" className="font-semibold text-gv-green underline underline-offset-2">
+            SMS Terms & Conditions
           </Link>
           .
         </span>

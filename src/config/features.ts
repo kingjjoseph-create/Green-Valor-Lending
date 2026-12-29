@@ -23,12 +23,13 @@ export const featureFlags = {
    */
   careersApplication: flag(process.env.NEXT_PUBLIC_FEATURE_CAREERS_APPLICATION, true),
   /**
-   * Optional text-message (SMS) consent checkbox on the Contact, Get Started
-   * and Careers forms. Keep OFF until an SMS provider is set up, the A2P 10DLC
-   * brand and campaign are registered, and counsel approves the consent wording.
-   * While off, the forms collect no SMS consent and the site sends no texts.
+   * Optional, unchecked text-message (SMS) consent checkbox on the Contact,
+   * Get Started and Careers forms, for the GReminders program on /sms-terms.
+   * ON by default since 2026-12-29 at management's request (GReminders A2P
+   * 10DLC registration expects it on every form that collects a mobile number).
+   * Set NEXT_PUBLIC_SMS_PROGRAM_ENABLED=false to hide it.
    */
-  smsProgram: flag(process.env.NEXT_PUBLIC_SMS_PROGRAM_ENABLED, false),
+  smsProgram: flag(process.env.NEXT_PUBLIC_SMS_PROGRAM_ENABLED, true),
   /** Internal component gallery at /styleguide (never indexed). Enable on preview deployments only. */
   styleguide: flag(process.env.NEXT_PUBLIC_ENABLE_STYLEGUIDE, false),
   /**
