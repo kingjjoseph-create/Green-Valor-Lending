@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { accessibilityContent } from "@/content/legal/accessibility";
 import { privacyContent, smsPrivacyStatement } from "@/content/legal/privacy";
+import { smsTermsContent } from "@/content/legal/sms-terms";
 import { termsContent } from "@/content/legal/terms";
 import type { LegalPageContent } from "@/content/legal/types";
 import { cfpb, floridaOfr, nmlsConsumerAccessService } from "@/content/regulators";
@@ -42,15 +43,19 @@ async function renderRoute(route: string, env: Record<string, string> = {}) {
 }
 
 describe("legal pages", () => {
-  it.each(["/licensing", "/privacy-policy", "/terms-of-use", "/consumer-complaints", "/accessibility"])(
-    "%s has an h1, no phase placeholder, and a draft banner until counsel approves",
-    async (route) => {
-      await renderRoute(route);
-      expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
-      expect(document.querySelector("[data-placeholder]")).toBeNull();
-      expect(screen.getByTestId("legal-draft-banner").textContent).toMatch(/Draft for legal review/);
-    },
-  );
+  it.each([
+    "/licensing",
+    "/privacy-policy",
+    "/terms-of-use",
+    "/sms-terms",
+    "/consumer-complaints",
+    "/accessibility",
+  ])("%s has an h1, no phase placeholder, and a draft banner until counsel approves", async (route) => {
+    await renderRoute(route);
+    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+    expect(document.querySelector("[data-placeholder]")).toBeNull();
+    expect(screen.getByTestId("legal-draft-banner").textContent).toMatch(/Draft for legal review/);
+  });
 
   it("links only to official regulator sites over https", async () => {
     for (const route of ["/licensing", "/consumer-complaints"]) {
@@ -291,14 +296,72 @@ describe("Terms of Use draft", () => {
     expect(text).toMatch(/We do not guarantee loan approval/);
     expect(text).toMatch(/mortgage broker, not a mortgage lender/);
   });
-  it("has text message terms with STOP, HELP, rates and the no-condition statement", () => {
-    expect(text).toMatch(/Reply STOP to any message to opt out, or HELP for help/);
-    expect(text).toMatch(/Message and data rates may apply/);
-    expect(text).toMatch(/Consent is not a condition of purchasing/);
+  it("points text messages to the separate SMS Terms & Conditions page", () => {
+    const sms = termsContent.sections.find((x) => x.id === "sms")!;
+    expect(sms.body.join(" ")).toContain("[SMS Terms & Conditions](/sms-terms)");
   });
   it("never says Green Valor lends, approves, underwrites or funds", () => {
     expect(text).not.toMatch(/\bwe (lend|fund|underwrite|approve)\b/i);
     expect(text).not.toMatch(/(?<!no )guaranteed approval|lowest rate|best rate/i);
+  });
+});
+
+describe("SMS Terms & Conditions page", () => {
+  const text = textOf(smsTermsContent);
+
+  it("is its own page with the GReminders program disclosures", () => {
+    expect(smsTermsContent.title).toBe("SMS Terms & Conditions");
+    expect(smsTermsContent.sections.map((s) => s.heading)).toEqual([
+      "Program Description",
+      "Message Frequency",
+      "Message and Data Rates",
+      "Carrier Liability",
+      "Opt-Out Instructions",
+      "Help and Support",
+      "SMS Privacy",
+      "Program Sponsor",
+    ]);
+    expect(text).toMatch(
+      /appointment reminders, appointment confirmations, scheduling updates, and client support communications/,
+    );
+    expect(text).toMatch(/may be sent using GReminders/);
+    expect(text).toMatch(/not a condition of purchasing or obtaining mortgage services/);
+    expect(text).toMatch(/Message frequency will vary/);
+    expect(text).toMatch(/Message and data rates may apply/);
+    expect(text).toMatch(/Mobile carriers are not liable for delayed or undelivered messages/);
+    expect(text).toMatch(/replying STOP/);
+    expect(text).toMatch(/text START to the same messaging number, where supported/);
+    expect(text).toMatch(/reply HELP/);
+    expect(text).toMatch(
+      /Text message opt-in data and consent are not shared with any third parties \(including subsidiaries and affiliates\)\./,
+    );
+  });
+
+  it("renders with title, canonical, company identification and working links", async () => {
+    const { metadata } = await import("@/app/sms-terms/page");
+    expect(metadata.title).toBe("SMS Terms & Conditions");
+    expect(metadata.alternates?.canonical).toBe("/sms-terms");
+    expect(String(metadata.description)).toMatch(/text messages/);
+    await renderRoute("/sms-terms");
+    expect(screen.getByRole("heading", { level: 1, name: "SMS Terms & Conditions" })).toBeTruthy();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toContain(
+      "Opt-Out Instructions",
+    );
+    const help = document.getElementById("help")!;
+    expect(within(help).getByRole("link", { name: "info@greenvalorlending.com" }).getAttribute("href")).toBe(
+      "mailto:info@greenvalorlending.com",
+    );
+    expect(within(help).getByRole("link", { name: "(561) 827-3945" }).getAttribute("href")).toBe(
+      "tel:+15618273945",
+    );
+    expect(
+      within(document.getElementById("privacy")!)
+        .getByRole("link", { name: "Privacy Policy" })
+        .getAttribute("href"),
+    ).toBe("/privacy-policy");
+    const sponsor = screen.getByTestId("company-contact-details");
+    expect(sponsor.textContent).toContain("Green Valor Lending LLC");
+    expect(sponsor.textContent).toContain("NMLS #2901122");
   });
 });
 

@@ -15,22 +15,21 @@
 import { featureFlags } from "@/config/features";
 
 /** Bump whenever the consent wording changes, so recorded consents point at the right text. */
-export const SMS_CONSENT_VERSION = "2026-12-29";
+export const SMS_CONSENT_VERSION = "2026-12-29.2";
 
 export type SmsConsentKind = "borrower" | "careers";
 
-/** Messages each form's consent covers. */
-const MESSAGE_TYPES: Record<SmsConsentKind, string> = {
-  borrower:
-    "about my inquiry, consultation and appointment scheduling, application updates where applicable, and Green Valor's mortgage services, which may include marketing messages",
-  careers: "about my career inquiry and interview scheduling",
-};
-
-/** Plain-text consent statement (without links), as stored with a submission. */
-export function smsConsentText(kind: SmsConsentKind, legalName = "Green Valor Lending LLC"): string {
+/**
+ * Plain-text consent statement (without links), as stored with a submission.
+ * It describes the GReminders program on /sms-terms: appointment reminders,
+ * confirmations, scheduling updates and client support. It covers no
+ * marketing messages; add them only with new wording, a new 10DLC campaign
+ * and counsel approval.
+ */
+export function smsConsentText(_kind: SmsConsentKind, legalName = "Green Valor Lending LLC"): string {
   return (
-    `I agree to receive text messages from ${legalName} at the mobile number I provided ${MESSAGE_TYPES[kind]}. ` +
-    "Messages may be sent using automated technology. Consent is not a condition of purchasing any property, goods or services, including obtaining mortgage services. " +
+    `I agree to receive text messages from ${legalName} at the mobile number I provided for appointment reminders, appointment confirmations, scheduling updates, and client support. ` +
+    "Consent is not a condition of purchasing or obtaining mortgage services. " +
     "Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help."
   );
 }

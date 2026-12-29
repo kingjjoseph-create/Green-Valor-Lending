@@ -28,6 +28,7 @@ describe("routes", () => {
       "/licensing",
       "/privacy-policy",
       "/terms-of-use",
+      "/sms-terms",
       "/accessibility",
       "/consumer-complaints",
     ]) {

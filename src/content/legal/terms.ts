@@ -60,11 +60,9 @@ export const termsContent: LegalPageContent = {
     },
     {
       id: "sms",
-      heading: "Text message terms",
+      heading: "Text messages",
       body: [
-        "If Green Valor Lending LLC offers text messaging and you check the optional text message box on one of our forms, you agree to receive text messages at the mobile number you provided about the topics described next to that box. Messages may be sent using automated technology. Consent is not a condition of purchasing any property, goods, or services, including obtaining mortgage services, and giving us your phone number does not by itself sign you up.",
-        "Message frequency varies. Message and data rates may apply. Reply STOP to any message to opt out, or HELP for help. After you opt out, you may receive one message confirming it. Mobile carriers are not liable for delayed or undelivered messages.",
-        "Our [Privacy Policy](/privacy-policy#sms) explains how we handle text message opt-in data and consent. Text message opt-in data and consent are not shared with any third parties (including subsidiaries and affiliates).",
+        "Text messages from Green Valor Lending LLC are governed by our separate [SMS Terms & Conditions](/sms-terms), which explain the program, message frequency, message and data rates, and how to reply STOP to opt out or HELP for help. Our [Privacy Policy](/privacy-policy#sms) explains how we handle text message opt-in data and consent.",
       ],
     },
     {

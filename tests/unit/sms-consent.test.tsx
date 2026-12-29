@@ -49,14 +49,15 @@ describe("SMS consent", () => {
     expect(input.id).not.toBe("cf-consent");
     const text = box.textContent ?? "";
     expect(text).toMatch(/optional/i);
-    expect(text).toMatch(/appointment scheduling, application updates/);
     expect(text).toMatch(
-      /not a condition of purchasing any property, goods or services, including obtaining mortgage services/,
+      /appointment reminders, appointment confirmations, scheduling updates, and client support/,
     );
+    expect(text).not.toMatch(/marketing/i);
+    expect(text).toMatch(/not a condition of purchasing or obtaining mortgage services/);
     expect(text).toMatch(/Reply STOP to opt out or HELP for help/);
     expect(text).toMatch(/Message and data rates may apply/);
     const hrefs = [...box.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/privacy-policy#sms", "/terms-of-use#sms"]);
+    expect(hrefs).toEqual(["/privacy-policy#sms", "/sms-terms"]);
     fireEvent.click(input);
     expect(input.checked).toBe(true);
   });

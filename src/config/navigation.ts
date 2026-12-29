@@ -24,9 +24,10 @@ export const primaryCta: NavItem = { title: "Get Started", href: "/get-started" 
 
 /** Supporting legal and licensing pages. */
 export const legalNav: NavItem[] = [
-  { title: "Licensing", href: "/licensing" },
   { title: "Privacy Policy", href: "/privacy-policy" },
   { title: "Terms of Use", href: "/terms-of-use" },
+  { title: "SMS Terms & Conditions", href: "/sms-terms" },
+  { title: "Licensing & Disclosures", href: "/licensing" },
   { title: "Accessibility", href: "/accessibility" },
   { title: "Consumer Complaints", href: "/consumer-complaints" },
 ];

@@ -100,9 +100,13 @@ export function getPublishedProducts() {
   return company.productCategories.filter((p) => p.published);
 }
 
-/** Absolute site URL for metadata. Falls back to localhost in development only. */
+/**
+ * Absolute site URL for metadata (canonical URLs, sitemap, Open Graph):
+ * NEXT_PUBLIC_SITE_URL if set, else the public website in src/config/contact.json.
+ */
 export function getSiteUrl(): URL {
   if (hasValue(company.urls.site)) return new URL(company.urls.site);
+  if (hasValue(company.website)) return new URL(company.website);
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
   if (vercel) return new URL(`https://${vercel}`);
   return new URL("http://localhost:3000");
