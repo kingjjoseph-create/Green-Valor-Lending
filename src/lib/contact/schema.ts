@@ -6,6 +6,7 @@
  * details). Career inquiries are routed to /careers and its recruitment
  * workflow, never through this endpoint.
  */
+import { readSmsConsent } from "@/lib/forms/sms-consent";
 
 export const CONTACT_REASONS = [
   { value: "residential", label: "Residential Mortgage Inquiry" },
@@ -26,6 +27,8 @@ export type ContactInquiry = {
   reason: ContactRoutedReason;
   message: string;
   consent: true;
+  /** Optional, separate SMS opt-in. False unless explicitly checked while the SMS program is on. */
+  smsConsent?: boolean;
 };
 
 export type ContactField = keyof ContactInquiry;
@@ -117,6 +120,14 @@ export function validateContact(input: Record<string, unknown>): ContactValidati
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    data: { fullName, email, phone, reason: input.reason as ContactRoutedReason, message, consent: true },
+    data: {
+      fullName,
+      email,
+      phone,
+      reason: input.reason as ContactRoutedReason,
+      message,
+      consent: true,
+      smsConsent: readSmsConsent(input.smsConsent, phone),
+    },
   };
 }

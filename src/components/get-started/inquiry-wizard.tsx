@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SmsConsentField } from "@/components/forms/sms-consent-field";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -752,6 +753,14 @@ export function InquiryWizard({ applicationUrl }: Props) {
               </p>
             )}
           </div>
+
+          <SmsConsentField
+            id={id("smsConsent")}
+            kind="borrower"
+            checked={v.smsConsent}
+            onChange={set("smsConsent")}
+            className="sm:col-span-2"
+          />
 
           {turnstileSiteKey && (
             <div className="sm:col-span-2">

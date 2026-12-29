@@ -269,3 +269,35 @@ describe("InquiryWizard", () => {
     expect(setItem).not.toHaveBeenCalled();
   });
 });
+
+describe("InquiryWizard SMS consent", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("offers an optional, unchecked SMS box on the contact step only when the SMS program is on, and sends the choice", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SMS_PROGRAM_ENABLED", "true");
+    vi.resetModules();
+    const { InquiryWizard: Wizard } = await import("@/components/get-started/inquiry-wizard");
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    render(<Wizard />);
+    expect(screen.queryByTestId("sms-consent")).toBeNull();
+    completeAll();
+    const box = el("smsConsent");
+    expect(box.checked).toBe(false);
+    expect(box.required).toBe(false);
+    fireEvent.click(box);
+    submit();
+    const body = JSON.parse(fetchMock.mock.calls[0]![1]!.body as string);
+    expect(body.smsConsent).toBe(true);
+    expect(body.consent).toBe(true);
+  });
+
+  it("shows no SMS box while the SMS program is off", () => {
+    render(<InquiryWizard />);
+    completeAll();
+    expect(el("smsConsent")).toBeNull();
+    expect(screen.queryByTestId("sms-consent")).toBeNull();
+  });
+});

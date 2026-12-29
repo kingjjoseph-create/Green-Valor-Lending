@@ -605,8 +605,8 @@ for (const viewport of viewports) {
     const rows = await main
       .locator("[data-testid=contact-info] [data-row]")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-row")));
-    if (rows.join() !== "company,nmls,service")
-      fail(`${v}: contact rows ${rows.join()} (expected only company,nmls,service)`);
+    if (rows.join() !== "company,nmls,email,phone,service")
+      fail(`${v}: contact rows ${rows.join()} (expected company,nmls,email,phone,service)`);
     if (await main.locator("[data-testid=contact-info] [data-row] > div > div:empty").count())
       fail(`${v}: blank contact row`);
     for (const [name, href] of [

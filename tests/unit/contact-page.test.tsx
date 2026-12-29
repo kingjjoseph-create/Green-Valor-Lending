@@ -8,8 +8,6 @@ afterEach(() => {
 
 async function renderPage(env: Record<string, string>) {
   for (const k of [
-    "NEXT_PUBLIC_COMPANY_EMAIL",
-    "NEXT_PUBLIC_COMPANY_PHONE",
     "NEXT_PUBLIC_BUSINESS_HOURS",
     "NEXT_PUBLIC_PUBLISH_OFFICE_ADDRESS",
     "NEXT_PUBLIC_OFFICE_STREET",
@@ -27,28 +25,24 @@ async function renderPage(env: Record<string, string>) {
 }
 
 describe("Contact information", () => {
-  it("shows only company, NMLS ID and service state when nothing else is configured", async () => {
-    expect(await renderPage({})).toEqual(["company", "nmls", "service"]);
-    expect(within(screen.getByTestId("contact-info")).getByText("NMLS #2901122")).toBeTruthy();
-    expect(within(screen.getByTestId("contact-info")).getByText("Green Valor Lending LLC")).toBeTruthy();
-    expect(within(screen.getByTestId("contact-info")).getByText("Florida")).toBeTruthy();
-    expect(screen.getByTestId("contact-pending")).toBeTruthy();
-  });
-
-  it("shows email, phone and hours once supplied", async () => {
-    const rows = await renderPage({
-      NEXT_PUBLIC_COMPANY_EMAIL: "info@greenvalor.test",
-      NEXT_PUBLIC_COMPANY_PHONE: "8135550100",
-      NEXT_PUBLIC_BUSINESS_HOURS: "Monday to Friday, 9 a.m. to 5 p.m. ET",
-    });
-    expect(rows).toEqual(["company", "nmls", "email", "phone", "service", "hours"]);
-    expect(screen.getByRole("link", { name: "(813) 555-0100" }).getAttribute("href")).toBe(
-      "tel:+18135550100",
+  it("shows company, NMLS ID, email, phone and service state from the central config", async () => {
+    expect(await renderPage({})).toEqual(["company", "nmls", "email", "phone", "service"]);
+    const info = within(screen.getByTestId("contact-info"));
+    expect(info.getByText("NMLS #2901122")).toBeTruthy();
+    expect(info.getByText("Green Valor Lending LLC")).toBeTruthy();
+    expect(info.getByText("Florida")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "(561) 827-3945" }).getAttribute("href")).toBe(
+      "tel:+15618273945",
     );
-    expect(screen.getByRole("link", { name: "info@greenvalor.test" }).getAttribute("href")).toBe(
-      "mailto:info@greenvalor.test",
+    expect(screen.getByRole("link", { name: "info@greenvalorlending.com" }).getAttribute("href")).toBe(
+      "mailto:info@greenvalorlending.com",
     );
     expect(screen.queryByTestId("contact-pending")).toBeNull();
+  });
+
+  it("shows business hours once supplied", async () => {
+    const rows = await renderPage({ NEXT_PUBLIC_BUSINESS_HOURS: "Monday to Friday, 9 a.m. to 5 p.m. ET" });
+    expect(rows).toEqual(["company", "nmls", "email", "phone", "service", "hours"]);
   });
 
   it("never shows an address unless publication is approved and complete", async () => {

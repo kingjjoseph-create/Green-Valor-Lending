@@ -103,6 +103,7 @@ describe("publication guard", () => {
     const ids = c.releaseBlockers.map((b) => b.id);
     expect(ids).not.toContain("license-unverified");
     expect(ids).not.toContain("identification-missing");
+    expect(ids).not.toContain("company-contact-missing");
     expect(c.launchReady).toBe(false);
     expect(c.indexingAllowed).toBe(false);
     const robots = (await import("@/app/robots")).default();
@@ -111,7 +112,7 @@ describe("publication guard", () => {
 
   it("fails a public-launch build while blockers remain", async () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
-    await expect(import("../../next.config")).rejects.toThrow(/Public launch blocked by 7 release blocker/);
+    await expect(import("../../next.config")).rejects.toThrow(/Public launch blocked by 6 release blocker/);
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "");
     vi.stubEnv("LAUNCH_CHECK", "strict");

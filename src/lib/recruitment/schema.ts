@@ -7,6 +7,7 @@
  * (loan amount, property, income, SSN, credit) and is never routed as a
  * borrower lead.
  */
+import { readSmsConsent } from "@/lib/forms/sms-consent";
 
 export const PATHWAYS = [
   { value: "licensed", label: "Licensed Mortgage Loan Originator" },
@@ -51,6 +52,8 @@ export type RecruitmentInquiry = {
   why: string;
   contactMethod: Values<typeof CONTACT_METHODS>;
   consent: true;
+  /** Optional, separate SMS opt-in. False unless explicitly checked while the SMS program is on. */
+  smsConsent?: boolean;
 };
 
 export type RecruitmentField = keyof RecruitmentInquiry;
@@ -184,6 +187,7 @@ export function validateRecruitment(input: Record<string, unknown>): ValidationR
       why,
       contactMethod: input.contactMethod as RecruitmentInquiry["contactMethod"],
       consent: true,
+      smsConsent: readSmsConsent(input.smsConsent, phone),
     },
   };
 }

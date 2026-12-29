@@ -6,11 +6,13 @@
  *  - CRM / webhook: CONTACT_WEBHOOK_URL, optionally signed with
  *    CONTACT_WEBHOOK_SECRET (X-Green-Valor-Signature: sha256=<HMAC of body>).
  *  - Email via Resend: RESEND_API_KEY + CONTACT_EMAIL_FROM, sent to
- *    CONTACT_EMAIL_TO (falls back to NEXT_PUBLIC_COMPANY_EMAIL). Mortgage
+ *    CONTACT_EMAIL_TO (falls back to the company email in src/config/contact.json). Mortgage
  *    inquiries go to CONTACT_MORTGAGE_EMAIL_TO when it is set.
  *
  * Message contents are never logged.
  */
+import { company } from "@/config/company";
+import { buildSmsConsentRecord } from "@/lib/forms/sms-consent";
 import {
   envValue as val,
   postWebhook,
@@ -36,7 +38,7 @@ export function readContactConfig(env: NodeJS.ProcessEnv = process.env): Contact
     webhookSecret: val(env.CONTACT_WEBHOOK_SECRET),
     resendApiKey: val(env.RESEND_API_KEY),
     emailFrom: val(env.CONTACT_EMAIL_FROM),
-    generalTo: val(env.CONTACT_EMAIL_TO) ?? val(env.NEXT_PUBLIC_COMPANY_EMAIL),
+    generalTo: val(env.CONTACT_EMAIL_TO) ?? company.email,
     mortgageTo: val(env.CONTACT_MORTGAGE_EMAIL_TO),
   };
 }
@@ -81,6 +83,7 @@ export function buildContactRecord(inquiry: ContactInquiry, submittedAt = new Da
       message: inquiry.message,
       consentAcknowledged: inquiry.consent,
     },
+    smsConsent: buildSmsConsentRecord(inquiry.smsConsent === true, "borrower", submittedAt),
   };
 }
 
@@ -98,6 +101,10 @@ export function renderContactEmail(record: ContactRecord) {
       ["Full name", c.fullName],
       ["Email", c.email],
       ["Phone", c.phone],
+      [
+        "Text message consent",
+        record.smsConsent.granted ? `Yes (wording version ${record.smsConsent.consentVersion})` : "No",
+      ],
       ["Message", c.message],
     ],
     record.submittedAt,

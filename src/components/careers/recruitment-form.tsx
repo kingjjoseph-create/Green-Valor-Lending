@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SmsConsentField } from "@/components/forms/sms-consent-field";
 import Link from "next/link";
 import { CircleAlert, CircleCheck } from "lucide-react";
 
@@ -36,6 +37,7 @@ type FormValues = {
   why: string;
   contactMethod: string;
   consent: boolean;
+  smsConsent: boolean;
   [HONEYPOT_FIELD]: string;
 };
 
@@ -52,6 +54,7 @@ const empty: FormValues = {
   why: "",
   contactMethod: "",
   consent: false,
+  smsConsent: false,
   [HONEYPOT_FIELD]: "",
 };
 
@@ -531,6 +534,15 @@ export function RecruitmentForm({ requestedPathway }: { requestedPathway?: strin
           </p>
         )}
       </div>
+
+      <SmsConsentField
+        id={id("smsConsent")}
+        kind="careers"
+        checked={v.smsConsent}
+        onChange={set("smsConsent")}
+        disabled={busy}
+        className="mt-4"
+      />
 
       {/* Progress is announced politely; failures are announced by the alert below. */}
       <FormStatus className="mt-6" status={status === "submitting" ? "submitting" : "idle"} />

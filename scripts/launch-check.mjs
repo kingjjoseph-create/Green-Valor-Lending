@@ -1,7 +1,7 @@
 /**
  * Lists the release blockers for a public launch. Exits 1 while any remain.
  * Reads the same rules as the site and next.config.ts.
- * Usage: npm run launch:check   (uses the current environment variables)
+ * Usage: npm run launch:check
  */
 import { readFileSync } from "node:fs";
 
@@ -11,13 +11,14 @@ const approvals = JSON.parse(
   readFileSync(new URL("../src/config/compliance-approvals.json", import.meta.url), "utf8"),
 );
 const licensing = JSON.parse(readFileSync(new URL("../src/config/licensing.json", import.meta.url), "utf8"));
+const contact = JSON.parse(readFileSync(new URL("../src/config/contact.json", import.meta.url), "utf8"));
 const blockers = getReleaseBlockers(approvals, {
   nmlsId: licensing.nmlsId,
   stateLicenseNumbers: licensing.licensedStates.map(
     (/** @type {{ licenseNumber: string | null }} */ s) => s.licenseNumber,
   ),
-  phone: process.env.NEXT_PUBLIC_COMPANY_PHONE ?? null,
-  email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? null,
+  phone: contact.phone,
+  email: contact.email,
 });
 
 if (blockers.length === 0) {
