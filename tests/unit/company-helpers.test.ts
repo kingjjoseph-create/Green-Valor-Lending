@@ -52,7 +52,10 @@ describe("company helpers", () => {
     expect(formatList(["Florida", "Georgia", "Texas"])).toBe("Florida, Georgia, and Texas");
   });
 
-  it("returns no contact channels when none are configured", () => {
-    expect(getContactChannels()).toEqual([]);
+  it("returns the configured phone and email channels with tel: and mailto: links", () => {
+    expect(getContactChannels()).toEqual([
+      { type: "phone", label: "(561) 827-3945", href: "tel:+15618273945" },
+      { type: "email", label: "info@greenvalorlending.com", href: "mailto:info@greenvalorlending.com" },
+    ]);
   });
 });

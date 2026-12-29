@@ -8,6 +8,7 @@
  * through the secure ARIVE borrower portal.
  */
 import { getServiceAreaText, getServiceStateCodes } from "@/lib/company";
+import { readSmsConsent } from "@/lib/forms/sms-consent";
 
 export const GOALS = [
   {
@@ -162,6 +163,8 @@ export type InquiryValues = {
   contactMethod: string;
   message: string;
   consent: boolean;
+  /** Optional, separate SMS opt-in; never pre-checked. */
+  smsConsent: boolean;
 };
 
 export const emptyInquiry: InquiryValues = {
@@ -180,6 +183,7 @@ export const emptyInquiry: InquiryValues = {
   contactMethod: "",
   message: "",
   consent: false,
+  smsConsent: false,
 };
 
 export type InquiryField = keyof InquiryValues;
@@ -217,6 +221,8 @@ export type MortgageInquiry = {
   contactMethod: Values<typeof CONTACT_METHODS>;
   message: string;
   consent: true;
+  /** False unless explicitly checked while the SMS program is on. */
+  smsConsent?: boolean;
 };
 
 export const labelFor = (options: readonly { value: string; label: string }[], value: string) =>
@@ -375,6 +381,7 @@ function collect(input: Record<string, unknown>) {
     contactMethod: input.contactMethod,
     message,
     consent: true,
+    smsConsent: readSmsConsent(input.smsConsent, phone),
   };
   return { errors, data };
 }

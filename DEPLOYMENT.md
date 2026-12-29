@@ -32,7 +32,7 @@ The contact form posts to `/api/contact`. Configure at least one delivery channe
 | `CONTACT_WEBHOOK_URL`                                    | CRM or automation endpoint. Receives a JSON `contact_inquiry` record classified as `mortgage_inquiry` (Residential, Non-QM; `crm.leadType: "borrower"`) or `general_inquiry` (General Question, Other). |
 | `CONTACT_WEBHOOK_SECRET`                                 | Optional HMAC signature, same format as the recruitment webhook.                                                                                                                                        |
 | `RESEND_API_KEY`, `CONTACT_EMAIL_FROM`                   | Email notification through Resend (verified sending domain required).                                                                                                                                   |
-| `CONTACT_EMAIL_TO`                                       | General inbox. Falls back to `NEXT_PUBLIC_COMPANY_EMAIL`.                                                                                                                                               |
+| `CONTACT_EMAIL_TO`                                       | General inbox. Falls back to the company email.                                                                                                                                               |
 | `CONTACT_MORTGAGE_EMAIL_TO`                              | Optional inbox for Residential and Non-QM inquiries.                                                                                                                                                    |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional Cloudflare Turnstile challenge. Set both, or neither.                                                                                                                                          |
 
@@ -57,6 +57,15 @@ The careers form posts to its own endpoint, `/api/recruitment`, which is separat
 - Protections: same-origin check, JSON only, 16 KB body limit, per-IP rate limit (5 per 10 minutes per server instance), hidden honeypot field, server-side validation. Applicant details are not written to logs.
 - There is no resume upload. Add one only with a secure recruiting system (signed uploads, malware scanning, access control).
 - `NEXT_PUBLIC_FEATURE_CAREERS_APPLICATION=false` hides the form and disables the endpoint.
+
+## Text messages (SMS)
+
+The site sends no text messages. Contact, Get Started and Careers have a separate, optional, unchecked SMS consent checkbox that stays hidden until `NEXT_PUBLIC_SMS_PROGRAM_ENABLED=true`. When it is checked, the CRM webhook record carries `smsConsent` (`granted`, `consentVersion`, `consentText`, `recordedAt`), and the email shows "Text message consent: Yes". That is the consent record, so keep it in the CRM. Before turning the flag on:
+
+- Choose an SMS provider, and confirm in its contract that opt-in data is not used for its own marketing.
+- Register the A2P 10DLC brand and campaign. Use `/privacy-policy#sms` and `/terms-of-use#sms` as the policy links.
+- Set up STOP and HELP keyword handling in the provider.
+- Have counsel approve the consent text in `src/lib/forms/sms-consent.ts`. Bump `SMS_CONSENT_VERSION` whenever that text changes.
 
 ## Launch checklist
 

@@ -92,7 +92,7 @@ export function getReleaseBlockers(approvals, facts) {
     add(
       "company-contact-missing",
       "Verified company contact details are published",
-      "Set NEXT_PUBLIC_COMPANY_PHONE and/or NEXT_PUBLIC_COMPANY_EMAIL so consumers (including complainants) can reach the company.",
+      "Set phone and/or email in src/config/contact.json so consumers (including complainants) can reach the company.",
     );
   }
   /** @type {[keyof Approvals, string, string][]} */

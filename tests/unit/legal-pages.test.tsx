@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { accessibilityContent } from "@/content/legal/accessibility";
-import { privacyContent } from "@/content/legal/privacy";
+import { privacyContent, smsPrivacyStatement } from "@/content/legal/privacy";
 import { termsContent } from "@/content/legal/terms";
 import type { LegalPageContent } from "@/content/legal/types";
 import { cfpb, floridaOfr, nmlsConsumerAccessService } from "@/content/regulators";
@@ -35,7 +35,7 @@ const textOf = (c: LegalPageContent) =>
 const OFFICIAL_HOSTS = ["flofr.gov", "www.consumerfinance.gov", "www.nmlsconsumeraccess.org"];
 
 async function renderRoute(route: string, env: Record<string, string> = {}) {
-  for (const k of ["NEXT_PUBLIC_COMPANY_EMAIL", "NEXT_PUBLIC_COMPANY_PHONE"]) vi.stubEnv(k, env[k] ?? "");
+  for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
   vi.resetModules();
   const { default: Page } = await import(`@/app${route}/page`);
   render(<Page />);
@@ -141,13 +141,16 @@ describe("Consumer Complaints page", () => {
     expect(c.textContent).toContain("(855) 729-2372");
   });
 
-  it("shows only verified company contact details", async () => {
+  it("shows the company contact details from the central config", async () => {
     await renderRoute("/consumer-complaints");
-    expect(screen.getByTestId("no-company-channels")).toBeTruthy();
-    expect(screen.queryByTestId("company-contact-details")).toBeNull();
-    cleanup();
-    await renderRoute("/consumer-complaints", { NEXT_PUBLIC_COMPANY_EMAIL: "help@greenvalor.test" });
-    expect(screen.getByTestId("company-contact-details").textContent).toContain("help@greenvalor.test");
+    const details = screen.getByTestId("company-contact-details");
+    expect(details.textContent).toContain("NMLS #2901122");
+    expect(
+      within(details).getByRole("link", { name: "info@greenvalorlending.com" }).getAttribute("href"),
+    ).toBe("mailto:info@greenvalorlending.com");
+    expect(within(details).getByRole("link", { name: "(561) 827-3945" }).getAttribute("href")).toBe(
+      "tel:+15618273945",
+    );
     expect(screen.queryByTestId("no-company-channels")).toBeNull();
   });
 
@@ -173,7 +176,8 @@ describe("Privacy Policy draft", () => {
       "Mortgage inquiry information",
       "Recruitment applicant information",
       "Cookies and analytics",
-      "How we use information",
+      "How we use your information",
+      "SMS Communications, Consent & Privacy",
       "Service providers and sharing",
       "Data storage and retention",
       "Data security",
@@ -220,6 +224,55 @@ describe("Privacy Policy draft", () => {
   });
 });
 
+describe("Privacy Policy SMS section", () => {
+  const sms = privacyContent.sections.find((s) => s.id === "sms")!;
+  const smsText = sms.body.flat().map(plainText).join("\n");
+  const required =
+    "Text message opt-in data and consent are not shared with any third parties (including subsidiaries and affiliates). If you wish to be removed from receiving future communications, text STOP to opt out. For questions, contact us at info@greenvalorlending.com or (561) 827-3945.";
+
+  it("keeps the required SMS privacy statement word for word", () => {
+    expect(plainText(smsPrivacyStatement)).toBe(required);
+    expect(smsText).toContain(required);
+  });
+
+  it("includes the business's SMS language, STOP and HELP instructions", () => {
+    expect(smsText).toMatch(/may use the phone number you voluntarily provide/);
+    expect(smsText).toMatch(/not a condition of obtaining mortgage services/);
+    expect(smsText).toMatch(/does not sell, rent, or share SMS opt-in consent information/);
+    expect(smsText).toMatch(/replying STOP to any text message/);
+    expect(smsText).toMatch(/reply HELP to a text message/);
+    expect(smsText).toMatch(/never checked in advance/);
+  });
+
+  it("separates delivery by an SMS provider from marketing sharing", () => {
+    expect(smsText).toMatch(/only to deliver them and to process opt-out and help requests/);
+  });
+
+  it("no longer says the site never sends text messages", () => {
+    expect(textOf(privacyContent)).not.toMatch(/We do not send text messages/);
+    expect(textOf(privacyContent)).toMatch(/We do not sell SMS opt-in data or consent information/);
+  });
+
+  it("renders the statement box, the section, and working contact links", async () => {
+    await renderRoute("/privacy-policy");
+    const box = screen.getByTestId("sms-privacy-statement");
+    expect(within(box).getByRole("heading", { name: "SMS Privacy & Opt-Out" })).toBeTruthy();
+    expect(within(box).getByRole("link", { name: "info@greenvalorlending.com" }).getAttribute("href")).toBe(
+      "mailto:info@greenvalorlending.com",
+    );
+    expect(within(box).getByRole("link", { name: "(561) 827-3945" }).getAttribute("href")).toBe(
+      "tel:+15618273945",
+    );
+    expect(within(box).getByRole("link", { name: "(561) 827-3945" }).getAttribute("target")).toBeNull();
+    expect(screen.getByRole("heading", { name: "SMS Communications, Consent & Privacy" })).toBeTruthy();
+    const details = screen.getByTestId("company-contact-details");
+    expect(details.textContent).toContain("NMLS #2901122");
+    expect(within(details).getByRole("link", { name: "greenvalorlending.com" }).getAttribute("href")).toBe(
+      "https://greenvalorlending.com",
+    );
+  });
+});
+
 describe("Terms of Use draft", () => {
   const text = textOf(termsContent);
   it("covers the required topics", () => {
@@ -237,6 +290,11 @@ describe("Terms of Use draft", () => {
     expect(text).toMatch(/not a commitment to lend|is a commitment to lend/);
     expect(text).toMatch(/We do not guarantee loan approval/);
     expect(text).toMatch(/mortgage broker, not a mortgage lender/);
+  });
+  it("has text message terms with STOP, HELP, rates and the no-condition statement", () => {
+    expect(text).toMatch(/Reply STOP to any message to opt out, or HELP for help/);
+    expect(text).toMatch(/Message and data rates may apply/);
+    expect(text).toMatch(/Consent is not a condition of purchasing/);
   });
   it("never says Green Valor lends, approves, underwrites or funds", () => {
     expect(text).not.toMatch(/\bwe (lend|fund|underwrite|approve)\b/i);

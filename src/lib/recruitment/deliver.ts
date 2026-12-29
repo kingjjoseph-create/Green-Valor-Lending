@@ -7,11 +7,13 @@
  *    signed with RECRUITMENT_WEBHOOK_SECRET (HMAC-SHA256 of the raw body in the
  *    X-Green-Valor-Signature header).
  *  - Email via Resend: RESEND_API_KEY + RECRUITMENT_EMAIL_FROM, sent to
- *    RECRUITMENT_EMAIL_TO (falls back to NEXT_PUBLIC_RECRUITING_EMAIL).
+ *    RECRUITMENT_EMAIL_TO (falls back to NEXT_PUBLIC_RECRUITING_EMAIL, then the company email).
  *
  * Applicant data is never logged. Recruitment inquiries are labeled
  * "recruitment_inquiry" and are never sent to borrower-lead destinations.
  */
+import { company } from "@/config/company";
+import { buildSmsConsentRecord } from "@/lib/forms/sms-consent";
 import {
   envValue as val,
   postWebhook,
@@ -44,7 +46,7 @@ export function readDeliveryConfig(env: NodeJS.ProcessEnv = process.env): Delive
     webhookSecret: val(env.RECRUITMENT_WEBHOOK_SECRET),
     resendApiKey: val(env.RESEND_API_KEY),
     emailFrom: val(env.RECRUITMENT_EMAIL_FROM),
-    emailTo: val(env.RECRUITMENT_EMAIL_TO) ?? val(env.NEXT_PUBLIC_RECRUITING_EMAIL),
+    emailTo: val(env.RECRUITMENT_EMAIL_TO) ?? val(env.NEXT_PUBLIC_RECRUITING_EMAIL) ?? company.email,
   };
 }
 
@@ -77,6 +79,7 @@ export function buildRecruitmentRecord(inquiry: RecruitmentInquiry, submittedAt 
       preferredContactMethod: labelFor(CONTACT_METHODS, inquiry.contactMethod),
       consentAcknowledged: inquiry.consent,
     },
+    smsConsent: buildSmsConsentRecord(inquiry.smsConsent === true, "careers", submittedAt),
   };
 }
 
@@ -88,6 +91,10 @@ export function renderEmail(record: RecruitmentRecord) {
     ["Full name", a.fullName],
     ["Email", a.email],
     ["Phone", a.phone],
+    [
+      "Text message consent",
+      record.smsConsent.granted ? `Yes (wording version ${record.smsConsent.consentVersion})` : "No",
+    ],
     ["Location", a.location],
     ["Current profession", a.currentProfession],
     ["Mortgage industry experience", a.mortgageExperience],

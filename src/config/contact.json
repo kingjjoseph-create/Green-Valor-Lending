@@ -1,0 +1,7 @@
+{
+  "_readme": "Single source of truth for the company's public contact details. Components read these through src/config/company.ts and the helpers in src/lib/company.ts; never hard-code them elsewhere. Phone is stored in E.164 form.",
+  "email": "info@greenvalorlending.com",
+  "phone": "+15618273945",
+  "website": "https://greenvalorlending.com",
+  "source": "Supplied by Green Valor management on 2026-12-29 (SMS privacy policy update)."
+}

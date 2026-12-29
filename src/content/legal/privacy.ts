@@ -5,11 +5,37 @@
  * - No browser storage of form entries.
  * - Forms deliver to a CRM webhook and/or business email; the site keeps no database.
  * - IP-based rate limits and duplicate fingerprints live in server memory only.
+ * - Text messages: the forms collect SMS consent only through a separate,
+ *   optional checkbox, shown only while featureFlags.smsProgram is on. Do not
+ *   say texts are being sent until an SMS provider and A2P 10DLC campaign are live.
  * Do not add encryption, retention-period or certification claims until they
  * are implemented and verified.
  */
-import { getServiceAreaText } from "@/lib/company";
+import { company } from "@/config/company";
+import { formatPhone, getServiceAreaText, phoneHref } from "@/lib/company";
 import type { LegalPageContent } from "./types";
+
+/** Rich-text links for the configured email and phone (from src/config/contact.json). */
+const emailLink = company.email ? `[${company.email}](mailto:${company.email})` : null;
+const phoneLink = company.phone ? `[${formatPhone(company.phone)}](${phoneHref(company.phone)})` : null;
+const emailOrPhone = [emailLink, phoneLink].filter(Boolean).join(" or ");
+const contactUsBy = emailOrPhone
+  ? `contact us at ${emailOrPhone}`
+  : "contact us through our [Contact page](/contact)";
+
+/**
+ * The required SMS privacy statement, shown in a highlighted box near the top
+ * of the policy and again in the SMS section. Wording supplied by Green Valor
+ * management on 2026-12-29; keep it intact.
+ */
+/** Heading of the highlighted SMS statement box (wording from management, 2026-12-29). */
+export const smsStatementTitle = "SMS Privacy & Opt-Out";
+
+export const smsPrivacyStatement = `Text message opt-in data and consent are not shared with any third parties (including subsidiaries and affiliates). If you wish to be removed from receiving future communications, text STOP to opt out. For questions, ${contactUsBy}.`;
+
+/** Shown after the company contact details in "How to contact us". */
+export const contactFormNote =
+  'You can also send a message through our [Contact page](/contact) and choose "General Question."';
 
 export const privacyContent: LegalPageContent = {
   eyebrow: "Legal",
@@ -76,17 +102,35 @@ export const privacyContent: LegalPageContent = {
     },
     {
       id: "use",
-      heading: "How we use information",
+      heading: "How we use your information",
       body: [
-        "We use the information described above to:",
+        "Information provided through our website may be used to:",
         [
-          "Respond to your inquiry using the contact information you provide",
-          "Discuss mortgage options with you and, if you choose to move forward, help you begin an application with a wholesale lending partner",
-          "Evaluate and respond to career inquiries",
+          "Respond to mortgage inquiries and consultation requests",
+          "Communicate regarding mortgage services you requested, and, if you choose to move forward, help you begin an application with a wholesale lending partner",
+          "Schedule and confirm appointments",
+          "Provide application status updates, where applicable",
+          "Respond to customer service requests",
+          "Process loan officer recruitment inquiries",
           "Operate, maintain, and protect the website, including preventing spam, fraud, and abuse",
-          "Comply with legal and regulatory obligations",
+          "Maintain appropriate business records and comply with legal obligations",
         ],
-        "We contact you about your inquiry by email or phone as you request. We do not send text messages or make automated calls through this website.",
+        "We contact you about your inquiry by email or phone as you request. We send text messages only to people who have agreed to receive them, as described in [SMS Communications, Consent & Privacy](#sms). We do not make automated calls through this website.",
+        "We do not sell SMS opt-in data or consent information.",
+      ],
+    },
+    {
+      id: "sms",
+      heading: "SMS Communications, Consent & Privacy",
+      body: [
+        smsPrivacyStatement,
+        "**SMS communications.** Green Valor Lending LLC may use the phone number you voluntarily provide to communicate with you regarding mortgage inquiries, consultation requests, appointment reminders, application updates, or other services you have requested.",
+        "Where required, we will obtain your express consent before sending text messages. Our website forms ask for text message consent only through a separate, optional checkbox that is never checked in advance, and giving us your phone number does not by itself sign you up for text messages. Providing consent to receive marketing text messages is not a condition of obtaining mortgage services.",
+        "**SMS opt-in data and consent.** Text message opt-in data and consent are not shared with any third parties, including subsidiaries and affiliates, for marketing or promotional purposes.",
+        "Green Valor Lending LLC does not sell, rent, or share SMS opt-in consent information with third parties for their independent marketing purposes. When we send text messages, a text messaging service provider and the mobile carriers deliver them on our behalf. They receive your phone number and the messages only to deliver them and to process opt-out and help requests, and may not use that information for their own marketing.",
+        "**Opt-out instructions.** You may opt out of receiving future SMS communications at any time by replying STOP to any text message from Green Valor Lending LLC.",
+        "Once your opt-out request has been processed, you will no longer receive messages from the applicable SMS program, except for legally permitted confirmation messages or other necessary communications.",
+        `For assistance, reply HELP to a text message or ${contactUsBy.replace(/^contact us/, "contact Green Valor Lending LLC directly")}. Message frequency varies, and message and data rates may apply. See the text message terms in our [Terms of Use](/terms-of-use#sms).`,
       ],
     },
     {
@@ -95,7 +139,7 @@ export const privacyContent: LegalPageContent = {
       body: [
         "We do not sell your personal information. We share it only as described here:",
         [
-          "Service providers that help us run the website and respond to you, such as our website hosting provider, our customer relationship management (CRM) system, our email delivery provider, and, if enabled, our form security service. They may use the information only to provide services to us.",
+          "Service providers that help us run the website and respond to you, such as our website hosting provider, our customer relationship management (CRM) system, our email delivery provider, and, if enabled, our form security service and text messaging provider. They may use the information only to provide services to us.",
           "Wholesale lending partners, only if you choose to move forward with a loan application, and as described in the privacy notices you receive at that time",
           "Government agencies, regulators, or others when required by law, regulation, or legal process, or to protect the rights, property, or safety of our company, our customers, or others",
           "A successor organization, if our business is involved in a merger, acquisition, or sale of assets",
@@ -158,7 +202,7 @@ export const privacyContent: LegalPageContent = {
       id: "contact",
       heading: "How to contact us",
       body: [
-        'To ask a question about this policy or make a request about your information, please send a message through our [Contact page](/contact) and choose "General Question."',
+        "For questions regarding SMS communications, consent, privacy, or your personal information, contact:",
       ],
     },
   ],

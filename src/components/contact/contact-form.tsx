@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SmsConsentField } from "@/components/forms/sms-consent-field";
 import Link from "next/link";
 import { ArrowRight, CircleAlert, CircleCheck, Info } from "lucide-react";
 
@@ -28,6 +29,7 @@ type Values = {
   reason: string;
   message: string;
   consent: boolean;
+  smsConsent: boolean;
   [CONTACT_HONEYPOT]: string;
 };
 
@@ -38,6 +40,7 @@ const empty: Values = {
   reason: "",
   message: "",
   consent: false,
+  smsConsent: false,
   [CONTACT_HONEYPOT]: "",
 };
 
@@ -410,6 +413,15 @@ export function ContactForm() {
               </p>
             )}
           </div>
+
+          <SmsConsentField
+            id={id("smsConsent")}
+            kind="borrower"
+            checked={v.smsConsent}
+            onChange={set("smsConsent")}
+            disabled={busy}
+            className="mt-4"
+          />
 
           {turnstileSiteKey && (
             <div className="mt-6">

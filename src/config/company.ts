@@ -13,6 +13,7 @@
  */
 
 import { featureFlags } from "./features";
+import contactRecord from "./contact.json";
 import licensingRecord from "./licensing.json";
 
 /** Read an optional public env var; empty strings are treated as unset. */
@@ -87,9 +88,12 @@ export const company = {
   veteranOwned: true,
   identity: "Veteran-Owned and Operated",
 
-  /** Contact details: not yet provided by the business. */
-  phone: env(process.env.NEXT_PUBLIC_COMPANY_PHONE),
-  email: env(process.env.NEXT_PUBLIC_COMPANY_EMAIL),
+  /** Public contact details, from src/config/contact.json (supplied by management 2026-12-29). */
+  phone: fromRecord(contactRecord.phone),
+  email: fromRecord(contactRecord.email),
+  /** Public company website, from src/config/contact.json. */
+  website: fromRecord(contactRecord.website),
+  /** Optional separate recruiting inbox; the general email is used when unset. */
   recruitingEmail: env(process.env.NEXT_PUBLIC_RECRUITING_EMAIL),
   /** Office address: published only when every part is set AND publication is approved. */
   address: officeAddress(),

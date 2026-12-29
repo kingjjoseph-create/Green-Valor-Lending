@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import approvals from "./src/config/compliance-approvals.json";
+import contact from "./src/config/contact.json";
 import licensing from "./src/config/licensing.json";
 import { getReleaseBlockers } from "./src/lib/release-blockers.mjs";
 
@@ -16,8 +17,8 @@ if (publicLaunch) {
   const blockers = getReleaseBlockers(approvals, {
     nmlsId: licensing.nmlsId,
     stateLicenseNumbers: licensing.licensedStates.map((s) => s.licenseNumber),
-    phone: process.env.NEXT_PUBLIC_COMPANY_PHONE ?? null,
-    email: process.env.NEXT_PUBLIC_COMPANY_EMAIL ?? null,
+    phone: contact.phone,
+    email: contact.email,
   });
   if (blockers.length > 0) {
     throw new Error(

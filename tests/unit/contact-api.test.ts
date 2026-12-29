@@ -179,10 +179,9 @@ describe("POST /api/contact", () => {
   it("sends mortgage inquiries to the general inbox when no mortgage inbox is set, falling back to the company email", async () => {
     useEmail();
     vi.stubEnv("CONTACT_EMAIL_TO", "");
-    vi.stubEnv("NEXT_PUBLIC_COMPANY_EMAIL", "info@greenvalor.test");
     fetchMock.mockResolvedValue(Response.json({ id: "1" }));
     expect((await post(validContact)).status).toBe(200);
-    expect(sentTo()).toEqual(["info@greenvalor.test"]);
+    expect(sentTo()).toEqual(["info@greenvalorlending.com"]);
   });
 
   it("returns 502 when delivery fails or the network is down, and logs no message contents", async () => {

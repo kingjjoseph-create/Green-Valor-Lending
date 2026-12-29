@@ -7,10 +7,12 @@
  *    INQUIRY_WEBHOOK_SECRET (X-Green-Valor-Signature: sha256=<HMAC of body>).
  *  - Email notification via Resend: RESEND_API_KEY + INQUIRY_EMAIL_FROM
  *    (falls back to CONTACT_EMAIL_FROM), sent to INQUIRY_EMAIL_TO (falls back
- *    to CONTACT_MORTGAGE_EMAIL_TO, CONTACT_EMAIL_TO, NEXT_PUBLIC_COMPANY_EMAIL).
+ *    to CONTACT_MORTGAGE_EMAIL_TO, CONTACT_EMAIL_TO, then the company email in src/config/contact.json).
  *
  * Applicant details are never logged.
  */
+import { company } from "@/config/company";
+import { buildSmsConsentRecord } from "@/lib/forms/sms-consent";
 import {
   envValue as val,
   postWebhook,
@@ -49,7 +51,7 @@ export function readInquiryConfig(env: NodeJS.ProcessEnv = process.env): Inquiry
       val(env.INQUIRY_EMAIL_TO) ??
       val(env.CONTACT_MORTGAGE_EMAIL_TO) ??
       val(env.CONTACT_EMAIL_TO) ??
-      val(env.NEXT_PUBLIC_COMPANY_EMAIL),
+      company.email,
   };
 }
 
@@ -118,6 +120,7 @@ export function buildInquiryRecord(i: MortgageInquiry, submittedAt = new Date())
       message: i.message || null,
       consentAcknowledged: i.consent,
     },
+    smsConsent: buildSmsConsentRecord(i.smsConsent === true, "borrower", submittedAt),
   };
 }
 
@@ -144,6 +147,10 @@ export function renderInquiryEmail(r: InquiryRecord) {
       ["Full name", r.contact.fullName],
       ["Email", r.contact.email],
       ["Phone", r.contact.phone],
+      [
+        "Text message consent",
+        r.smsConsent.granted ? `Yes (wording version ${r.smsConsent.consentVersion})` : "No",
+      ],
       ["Preferred contact", r.contact.preferredContactMethod],
       ["Message", r.contact.message ?? "None"],
     ],
