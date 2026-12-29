@@ -43,19 +43,25 @@ async function renderRoute(route: string, env: Record<string, string> = {}) {
 }
 
 describe("legal pages", () => {
-  it.each([
-    "/licensing",
-    "/privacy-policy",
-    "/terms-of-use",
-    "/sms-terms",
-    "/consumer-complaints",
-    "/accessibility",
-  ])("%s has an h1, no phase placeholder, and a draft banner until counsel approves", async (route) => {
-    await renderRoute(route);
-    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
-    expect(document.querySelector("[data-placeholder]")).toBeNull();
-    expect(screen.getByTestId("legal-draft-banner").textContent).toMatch(/Draft for legal review/);
-  });
+  it.each(["/licensing", "/terms-of-use", "/consumer-complaints", "/accessibility"])(
+    "%s has an h1, no phase placeholder, and a draft banner until counsel approves",
+    async (route) => {
+      await renderRoute(route);
+      expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+      expect(document.querySelector("[data-placeholder]")).toBeNull();
+      expect(screen.getByTestId("legal-draft-banner").textContent).toMatch(/Draft for legal review/);
+    },
+  );
+
+  it.each(["/privacy-policy", "/sms-terms"])(
+    "%s is published without the draft banner, effective December 29, 2026, at management's request",
+    async (route) => {
+      await renderRoute(route);
+      expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+      expect(screen.queryByTestId("legal-draft-banner")).toBeNull();
+      expect(screen.getByText("Effective December 29, 2026")).toBeTruthy();
+    },
+  );
 
   it("links only to official regulator sites over https", async () => {
     for (const route of ["/licensing", "/consumer-complaints"]) {

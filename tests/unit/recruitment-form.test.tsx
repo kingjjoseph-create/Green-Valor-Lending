@@ -28,7 +28,7 @@ function fillValid() {
   fireEvent.change(field(/career pathway/i), { target: { value: validInquiry.pathway } });
   fireEvent.change(field(/why green valor/i), { target: { value: validInquiry.why } });
   fireEvent.click(screen.getByRole("radio", { name: "Email" }));
-  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(byId("consent"));
 }
 
 describe("RecruitmentForm", () => {
@@ -171,8 +171,7 @@ describe("RecruitmentForm", () => {
   it("states it is not a mortgage application and links the privacy policy", () => {
     render(<RecruitmentForm />);
     expect(screen.getAllByText(/not a mortgage application/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /privacy policy/i }).getAttribute("href")).toBe(
-      "/privacy-policy",
-    );
+    const hrefs = screen.getAllByRole("link", { name: /privacy policy/i }).map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain("/privacy-policy");
   });
 });

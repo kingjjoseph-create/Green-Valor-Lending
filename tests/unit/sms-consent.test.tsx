@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 async function withProgram(on: boolean) {
-  vi.stubEnv("NEXT_PUBLIC_SMS_PROGRAM_ENABLED", on ? "true" : "");
+  vi.stubEnv("NEXT_PUBLIC_SMS_PROGRAM_ENABLED", on ? "true" : "false");
   vi.resetModules();
   return {
     sms: await import("@/lib/forms/sms-consent"),
@@ -24,7 +24,13 @@ async function withProgram(on: boolean) {
 }
 
 describe("SMS consent", () => {
-  it("is off by default: no checkbox on any form and no consent recorded", async () => {
+  it("is on by default", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SMS_PROGRAM_ENABLED", "");
+    vi.resetModules();
+    expect((await import("@/lib/forms/sms-consent")).smsConsentEnabled()).toBe(true);
+  });
+
+  it("can be switched off: no checkbox on any form and no consent recorded", async () => {
     const { contact } = await withProgram(false);
     const r = contact.validateContact({ ...validContact, consent: true, smsConsent: true });
     expect(r.ok && r.data.smsConsent).toBe(false);

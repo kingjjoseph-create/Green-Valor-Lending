@@ -5,9 +5,8 @@
  * - No browser storage of form entries.
  * - Forms deliver to a CRM webhook and/or business email; the site keeps no database.
  * - IP-based rate limits and duplicate fingerprints live in server memory only.
- * - Text messages: the forms collect SMS consent only through a separate,
- *   optional checkbox, shown only while featureFlags.smsProgram is on. Do not
- *   say texts are being sent until an SMS provider and A2P 10DLC campaign are live.
+ * - Text messages (GReminders): the forms collect SMS consent only through a
+ *   separate, optional, unchecked checkbox (featureFlags.smsProgram).
  * Do not add encryption, retention-period or certification claims until they
  * are implemented and verified.
  */

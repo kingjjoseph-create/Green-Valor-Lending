@@ -11,7 +11,7 @@ import { SectionContainer } from "@/components/layout/section-container";
 import { LegalDocument } from "@/components/legal/legal-document";
 import { ContactDetails } from "@/components/legal/contact-details";
 import { RichText } from "@/components/legal/rich-text";
-import { legalContentApprovedOn } from "@/lib/compliance";
+import { smsPagesEffectiveOn } from "@/lib/compliance";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({ title: c.title, description: c.description, path: "/privacy-policy" });
@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
       <SectionContainer spacing="compact" reveal={false}>
         <LegalDocument
           sections={c.sections}
-          approvedOn={legalContentApprovedOn}
+          approvedOn={smsPagesEffectiveOn}
           draftNote={c.draftNote}
           intro={<SmsPrivacyStatement />}
           slots={{

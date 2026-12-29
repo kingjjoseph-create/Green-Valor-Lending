@@ -6,6 +6,12 @@
     "reviewer": "Rudjeri, Green Valor Lending management (attested the company is verified and approved; Florida license MBR8803, NMLS #2901122)",
     "_note": "Recorded from management's written confirmation in the project thread on 2026-12-03. Not independently checked on NMLS Consumer Access or the Florida OFR license search from the build environment. Re-check both records and update this entry if anything changes; add each new state's license here before enabling it in src/config/licensing.json."
   },
+  "smsPagesPublication": {
+    "approved": true,
+    "reviewer": "Rudjeri, Green Valor Lending management (asked to publish the SMS pages without the draft banner for GReminders SMS registration)",
+    "date": "2026-12-29",
+    "_note": "Covers only the draft banner on /privacy-policy and /sms-terms. It is not counsel's sign-off: legalContent and privacyPractices below stay open until counsel approves."
+  },
   "legalContent": { "approved": false, "reviewer": null, "date": null },
   "privacyPractices": { "approved": false, "reviewer": null, "date": null },
   "formConsent": { "approved": false, "reviewer": null, "date": null },

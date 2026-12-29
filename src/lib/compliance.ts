@@ -27,3 +27,13 @@ export const launchReady = releaseBlockers.length === 0;
 export const indexingAllowed = company.features.allowIndexing && launchReady;
 export const legalContentApproved = isApproved(approvals.legalContent);
 export const legalContentApprovedOn = legalContentApproved ? (approvals.legalContent?.date ?? null) : null;
+
+const smsPagesRecord = (approvalsJson as { smsPagesPublication?: Approvals["legalContent"] })
+  .smsPagesPublication;
+/**
+ * Effective date for the SMS pages (/privacy-policy and /sms-terms). Management
+ * published them without the draft banner on 2026-12-29 for GReminders SMS
+ * registration; counsel's legalContent approval, once recorded, takes over.
+ */
+export const smsPagesEffectiveOn =
+  legalContentApprovedOn ?? (isApproved(smsPagesRecord) ? (smsPagesRecord?.date ?? null) : null);

@@ -60,12 +60,14 @@ The careers form posts to its own endpoint, `/api/recruitment`, which is separat
 
 ## Text messages (SMS)
 
-The site sends no text messages. Contact, Get Started and Careers have a separate, optional, unchecked SMS consent checkbox that stays hidden until `NEXT_PUBLIC_SMS_PROGRAM_ENABLED=true`. When it is checked, the CRM webhook record carries `smsConsent` (`granted`, `consentVersion`, `consentText`, `recordedAt`), and the email shows "Text message consent: Yes". That is the consent record, so keep it in the CRM. Before turning the flag on:
+Text messages go through GReminders (appointment reminders, confirmations, scheduling updates and client support), under the terms at `/sms-terms`. Contact, Get Started and Careers show a separate, optional, unchecked SMS consent checkbox. Management turned it on by default on 2026-12-29 for GReminders' A2P 10DLC registration; set `NEXT_PUBLIC_SMS_PROGRAM_ENABLED=false` to hide it.
 
-- Choose an SMS provider, and confirm in its contract that opt-in data is not used for its own marketing.
-- Register the A2P 10DLC brand and campaign. Use `https://greenvalorlending.com/privacy-policy` and `https://greenvalorlending.com/sms-terms` as the policy links. The provider is GReminders.
-- Set up STOP and HELP keyword handling in the provider.
-- Have counsel approve the consent text in `src/lib/forms/sms-consent.ts`. Bump `SMS_CONSENT_VERSION` whenever that text changes.
+- When the box is checked, the CRM webhook record carries `smsConsent` (`granted`, `consentVersion`, `consentText`, `recordedAt`) and the email shows "Text message consent: Yes". That is the website's consent record. Keep it in the CRM, and add the person to GReminders only if they opted in.
+- The website does not send numbers to GReminders automatically.
+- Use `https://greenvalorlending.com/privacy-policy` and `https://greenvalorlending.com/sms-terms` as the policy links in the 10DLC registration.
+- Confirm in the GReminders account that STOP, START and HELP replies and the opt-out confirmation work as `/sms-terms` describes.
+- `/privacy-policy` and `/sms-terms` show "Effective December 29, 2026" instead of the draft banner (`smsPagesPublication` in `compliance-approvals.json`). That is management's decision, not counsel's sign-off.
+- Bump `SMS_CONSENT_VERSION` in `src/lib/forms/sms-consent.ts` whenever the consent wording changes.
 
 ## Launch checklist
 
