@@ -4,12 +4,16 @@
  */
 import {
   buildRecruitmentRecord,
-  deliverRecruitment,
   isDeliveryConfigured,
   readDeliveryConfig,
+  recruitmentChannels,
 } from "@/lib/recruitment/deliver";
+import { hashParts } from "@/lib/forms/spam";
+import { SMS_CONSENT_VERSION } from "@/lib/forms/sms-consent";
+import { processSubmission } from "@/lib/submissions/process";
+import { idempotencyKeyOf, submissionResponse } from "@/lib/submissions/route-helpers";
 import { featureFlags } from "@/config/features";
-import { HONEYPOT_FIELD, validateRecruitment } from "@/lib/recruitment/schema";
+import { HONEYPOT_FIELD, labelFor, PATHWAYS, validateRecruitment } from "@/lib/recruitment/schema";
 import { checkRateLimit } from "@/lib/recruitment/rate-limit";
 import { clientIp, json, readJsonBody } from "@/lib/forms/request";
 
@@ -31,7 +35,27 @@ export async function POST(request: Request) {
   const config = readDeliveryConfig();
   if (!isDeliveryConfigured(config)) return json({ ok: false, error: "not_configured" }, 503);
 
-  const delivery = await deliverRecruitment(buildRecruitmentRecord(result.data), config);
-  if (!delivery.delivered) return json({ ok: false, error: "delivery_failed" }, 502);
-  return json({ ok: true }, 200);
+  const data = result.data;
+  const outcome = await processSubmission({
+    category: "recruitment",
+    sourcePage: "/careers",
+    idempotencyKey: idempotencyKeyOf(request, input),
+    fingerprint: hashParts([data.email, data.pathway, data.why.toLowerCase().replace(/\s+/g, " ")]),
+    smsConsent: data.smsConsent === true,
+    channels: (reference, submittedAt) =>
+      recruitmentChannels(buildRecruitmentRecord(data, submittedAt, reference), config),
+    crmLead: (reference, submittedAt) => ({
+      reference,
+      category: "recruitment",
+      sourcePage: "/careers",
+      createdAt: submittedAt.toISOString(),
+      contact: { fullName: data.fullName, email: data.email, phone: data.phone },
+      interest: labelFor(PATHWAYS, data.pathway),
+      smsConsent: {
+        granted: data.smsConsent === true,
+        consentVersion: data.smsConsent === true ? SMS_CONSENT_VERSION : null,
+      },
+    }),
+  });
+  return submissionResponse(outcome);
 }

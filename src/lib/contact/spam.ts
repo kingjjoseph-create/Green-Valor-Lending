@@ -1,15 +1,16 @@
 /**
  * Contact-form spam helpers. The generic pieces live in @/lib/forms/spam.
+ * Duplicate suppression is handled by the shared submission store
+ * (@/lib/submissions/process).
  */
-import { createDuplicateGuard, fillTimeOk, hashParts, verifyTurnstile } from "@/lib/forms/spam";
+import { fillTimeOk, hashParts, verifyTurnstile } from "@/lib/forms/spam";
+import { setSubmissionStore } from "@/lib/submissions/store";
 import type { ContactInquiry } from "./schema";
 
 export { fillTimeOk, verifyTurnstile };
 
-const guard = createDuplicateGuard();
-
 export const fingerprint = (i: ContactInquiry) =>
   hashParts([i.email, i.reason, i.message.toLowerCase().replace(/\s+/g, " ")]);
-export const isDuplicate = (key: string, now?: number) => guard.isDuplicate(key, now);
-export const rememberDelivered = (key: string, now?: number) => guard.remember(key, now);
-export const resetDuplicates = () => guard.reset();
+
+/** Test hook: start with an empty submission store (forgets earlier duplicates). */
+export const resetDuplicates = () => setSubmissionStore(null);

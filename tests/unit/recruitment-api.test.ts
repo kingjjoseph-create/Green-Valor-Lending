@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/recruitment/route";
 import { buildRecruitmentRecord, renderEmail } from "@/lib/recruitment/deliver";
 import { resetRateLimit } from "@/lib/recruitment/rate-limit";
+import { setSubmissionStore } from "@/lib/submissions/store";
 import { validateRecruitment } from "@/lib/recruitment/schema";
 import { validInquiry } from "./fixtures/recruitment";
 
@@ -23,6 +24,7 @@ const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   resetRateLimit();
+  setSubmissionStore(null);
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -74,7 +76,10 @@ describe("POST /api/recruitment", () => {
     fetchMock.mockResolvedValue(new Response("ok", { status: 200 }));
     const res = await post({ ...validInquiry, nmlsId: "" });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({
+      ok: true,
+      reference: expect.stringMatching(/^GVL-\d{8}-[0-9A-Z]{8}$/),
+    });
     expect(res.headers.get("cache-control")).toBe("no-store");
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -122,7 +127,7 @@ describe("POST /api/recruitment", () => {
     const payload = JSON.parse(init!.body as string);
     expect(payload.to).toEqual(["recruiting@greenvalor.test"]);
     expect(payload.reply_to).toBe(validInquiry.email);
-    expect(payload.subject).toMatch(/^Recruitment inquiry:/);
+    expect(payload.subject).toMatch(/^\[Recruitment\] /);
   });
 
   it("succeeds when one of two channels succeeds", async () => {
@@ -176,6 +181,6 @@ describe("recruitment email rendering", () => {
     const { html } = renderEmail(buildRecruitmentRecord(r.data));
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
-    expect(html).toMatch(/Not a borrower lead/);
+    expect(html).toMatch(/NOT a mortgage borrower lead/);
   });
 });

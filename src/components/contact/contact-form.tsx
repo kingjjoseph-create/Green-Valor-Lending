@@ -3,6 +3,11 @@
 import * as React from "react";
 import { SmsConsentField } from "@/components/forms/sms-consent-field";
 import Link from "next/link";
+import {
+  referenceFrom,
+  SubmissionReference,
+  useIdempotencyKey,
+} from "@/components/forms/submission-reference";
 import { ArrowRight, CircleAlert, CircleCheck, Info } from "lucide-react";
 
 import { company } from "@/config/company";
@@ -97,6 +102,8 @@ export function ContactForm() {
   const [status, setStatus] = React.useState<FormStatusState>("idle");
   const [submitError, setSubmitError] = React.useState<React.ReactNode>(null);
   const [sentTo, setSentTo] = React.useState<string | null>(null);
+  const [reference, setReference] = React.useState<string | null>(null);
+  const getIdempotencyKey = useIdempotencyKey();
   const [token, setToken] = React.useState("");
   const startedAt = React.useRef<number | null>(null);
   const inFlight = React.useRef(false);
@@ -147,7 +154,7 @@ export function ContactForm() {
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": getIdempotencyKey() },
         body: JSON.stringify({
           ...values,
           elapsedMs: startedAt.current ? Date.now() - startedAt.current : 0,
@@ -158,10 +165,12 @@ export function ContactForm() {
         ok?: boolean;
         error?: string;
         errors?: ContactErrors;
+        reference?: unknown;
       };
 
       if (res.ok && body.ok === true) {
         setStatus("success");
+        setReference(referenceFrom(body));
         setSentTo(check.data.email);
         return;
       }
@@ -192,6 +201,7 @@ export function ContactForm() {
           We received your message and will follow up using the contact details you provided ({sentTo}).
           Sending a message does not start a loan application.
         </p>
+        <SubmissionReference reference={reference} />
       </div>
     );
   }

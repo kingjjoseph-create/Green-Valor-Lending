@@ -237,7 +237,7 @@ describe("InquiryWizard", () => {
       "Thank you for contacting Green Valor Lending. Your inquiry has been received. Our team will review your request and follow up using the contact information provided.",
     );
     expect(screen.getByText("Ready to Continue? Start Your Secure Mortgage Application.")).toBeTruthy();
-    const link = screen.getByRole("link", { name: /start your secure mortgage application/i });
+    const link = screen.getByRole("link", { name: /continue to mortgage application/i });
     expect(link.getAttribute("href")).toBe("https://example.arive.com/apply");
     expect(link.getAttribute("rel")).toContain("noopener");
     unmount();

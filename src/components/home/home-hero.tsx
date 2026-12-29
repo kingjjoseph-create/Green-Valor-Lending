@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { homeContent } from "@/content/home";
 import { Container } from "@/components/layout/container";
 import { CTAButton } from "@/components/shared/cta-button";
+import { SecureApplicationLink } from "@/components/shared/secure-application-link";
 import { HeroVideo } from "./hero-video";
 
 /**
@@ -60,6 +61,12 @@ export function HomeHero() {
               />
             </Link>
           </p>
+          <SecureApplicationLink
+            lead="Already spoken with our team?"
+            label="Start Secure Application"
+            tone="inverse"
+            className="mt-3"
+          />
         </div>
       </Container>
     </section>

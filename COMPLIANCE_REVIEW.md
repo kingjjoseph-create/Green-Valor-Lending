@@ -122,6 +122,8 @@ Citations are starting points for counsel, not a complete legal analysis.
 
 - Recruitment inquiries go only to `/api/recruitment` and are labeled `recruitment_inquiry` / `careers`, never as borrower leads. Server-side validation, same-origin check, size and rate limits, honeypot, no applicant data in logs, and no success message unless delivery is confirmed (test-enforced).
 
+- Backend (Phase 4): Microsoft 365 sends as one mailbox only (Mail.Send scoped with RBAC for Applications, no tenant-wide consent, no mailbox read access). Secrets are server-only and never logged; the client bundle is scanned. A confirmation appears only after a channel accepted the submission, and Graph's 202 is recorded as "accepted", never "delivered". Status records and logs hold no personal data. SMS consent is recorded only from the checkbox, never from a phone number; no texts are sent by the website. No CRM sync exists. See docs/BACKEND.md.
+
 - `robots.txt` disallows all crawling and pages carry `noindex` until `NEXT_PUBLIC_ALLOW_INDEXING=true`.
 - Photography: only licensed, locally stored images; no remote image hosts allowed (test-enforced). See docs/IMAGE_LICENSES.md.
 - Homepage copy is test-checked for rates/APR, guarantees, pre-approval, "we fund/approve/underwrite/lend", superlatives, statistics and testimonials, and must keep the "may include" label, the availability disclaimer, and "the lender makes the credit decision".
